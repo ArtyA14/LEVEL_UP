@@ -20,6 +20,7 @@ import { auth } from "./firebase-config.js";
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
+  sendPasswordResetEmail,
   signOut,
   onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -237,6 +238,31 @@ export async function cerrarSesion() {
   await signOut(auth);
   sesionCache = null;
   sesionLista = true;
+}
+
+// Envía un correo para restablecer la contraseña (Fase D).
+// Firebase no revela si el correo existe o no en algunas versiones;
+// los mensajes de abajo son los que sí podemos traducir con confianza.
+export async function recuperarContrasena(email) {
+  const limpio = String(email || "").trim().toLowerCase();
+  if (!limpio) {
+    throw new Error("Escribe tu correo electrónico.");
+  }
+  try {
+    await sendPasswordResetEmail(auth, limpio);
+  } catch (error) {
+    const mensajes = {
+      "auth/invalid-email": "El correo no es válido.",
+      "auth/user-not-found": "No hay ninguna cuenta con ese correo.",
+      "auth/too-many-requests":
+        "Demasiados intentos. Espera un momento e inténtalo de nuevo.",
+      "auth/network-request-failed":
+        "Sin conexión. Revisa tu internet e inténtalo de nuevo.",
+      "auth/operation-not-allowed":
+        "El inicio con correo/contraseña no está activado en Firebase Console > Authentication."
+    };
+    throw new Error(mensajes[error.code] || "No se pudo enviar el correo de recuperación.");
+  }
 }
 
 // Perfil de la sesión actual, o null si no hay sesión.

@@ -1,5 +1,6 @@
 /* MV — ViewModel de la pagina de Inicio (adaptado a tu proyecto).
-   No cambia tu index.html ni tus tarjetas.
+   Las tarjetas de V/index.html son enlaces al detalle (juego.html?id=...)
+   gracias al campo `enlace` que agrega MV/mapeo-juegos.js.
    Solo cambia la fuente de `destacados`: primero pone tus 4 juegos
    locales para que no se vea vacío, y luego los reemplaza con los
    juegos de Firestore, mapeados a tus campos en español.
@@ -12,53 +13,13 @@
    Requisitos en tu proyecto:
    - M/firebase-config.js : el archivo completo, con `export const db`
    - M/games.model.js     : el modelo de Firestore (ya actualizado)
-   - Este archivo reemplaza a tu MV/inicio.js actual.
-   - No hay que cambiar V/index.html: los scripts siguen siendo
-     los mismos y en el mismo orden.
+   - MV/mapeo-juegos.js   : el mapeo compartido (se carga antes que este)
 */
 
-function formatearPrecio(valor) {
-  return "$" + Number(valor).toLocaleString("es-MX", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  }) + " MXN";
-}
-
-function respaldo(texto) {
-  return "https://placehold.co/300x420/1e1e2e/c7c9ff?text=" + encodeURIComponent(texto);
-}
-
-/* Firestore (ingles) -> tu modelo (espanol).
-   Firestore: title, coverUrl, platforms[], genres[], price, ratingAvg...
-   Tu vista:  titulo, imagen, plataforma, genero, precio, precioTexto...
-   El descuento viene de `offers`: si hay oferta activa para el
-   juego, se usa su discountPercent y su oldPrice. */
-function mapearJuegoFirestore(juego, oferta) {
-  const precio = oferta ? Number(oferta.newPrice) || Number(juego.price) || 0 : Number(juego.price) || 0;
-  const precioOriginal = oferta ? Number(oferta.oldPrice) || precio : precio;
-  const descuento = oferta ? Number(oferta.discountPercent) || 0 : 0;
-  const plataformas = Array.isArray(juego.platforms) ? juego.platforms : ["PC"];
-  const generos = Array.isArray(juego.genres) ? juego.genres : [];
-  return {
-    id: juego.id,
-    titulo: juego.title,
-    plataforma: plataformas.join(", "),
-    plataformaCorta: plataformas.join(", "),
-    genero: generos[0] || "",
-    generos: generos,
-    precio: precio,
-    descuento: descuento,
-    tieneDescuento: descuento > 0,
-    descuentoTexto: "-" + descuento + "%",
-    precioTexto: precio === 0 ? "Gratis" : formatearPrecio(precio),
-    precioOriginalTexto: formatearPrecio(precioOriginal),
-    imagen: juego.coverUrl || "",
-    imagenRespaldo: respaldo(juego.title || "LEVEL_UP"),
-    descripcion: juego.description || juego.shortDescription || "",
-    ratingAvg: juego.ratingAvg ?? 0,
-    ratingCount: juego.ratingCount ?? 0
-  };
-}
+/* El mapeo de Firestore al modelo en espanol vive en MV/mapeo-juegos.js
+   (compartido con MV/catalogo.js y MV/juego.js). Aqui solo se usa:
+   MapeoJuegos.mapear(juego, oferta). Requiere que mapeo-juegos.js se
+   cargue ANTES de este archivo en index.html. */
 
 class InicioViewModel {
   constructor() {
@@ -89,7 +50,7 @@ class InicioViewModel {
       } catch (e) {
         console.warn("No se pudieron cargar las ofertas, se muestran sin descuento", e);
       }
-      this.destacados.set(juegos.map((j) => mapearJuegoFirestore(j, ofertasPorJuego[j.id])));
+      this.destacados.set(juegos.map((j) => MapeoJuegos.mapear(j, ofertasPorJuego[j.id])));
     } catch (error) {
       console.error("No se pudo cargar Destacados desde Firestore, se queda el catálogo local", error);
     }

@@ -13,15 +13,19 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
   }
 
+  // En la pagina de detalle, el navbar resalta "Catalogo".
+  const paginaNav = pagina === "juego" ? "catalogo" : pagina;
   const contenedorNav = document.getElementById("navbar");
   if (contenedorNav) {
     contenedorNav.innerHTML = crearPlantillaNavbar();
-    Motor.aplicar(new NavBarViewModel(pagina), contenedorNav);
+    Motor.aplicar(new NavBarViewModel(paginaNav), contenedorNav);
   }
 
   const creadores = {
     inicio: function () { return new InicioViewModel(); },
     catalogo: function () { return new CatalogoViewModel(); },
+    juego: function () { return new JuegoViewModel(); },
+    comunidad: function () { return new ComunidadViewModel(); },
     login: function () { return new LoginViewModel(); },
     registro: function () { return new RegistroViewModel(); },
     onboarding: function () { return new OnboardingViewModel(); },

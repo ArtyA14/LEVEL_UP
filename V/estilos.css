@@ -947,6 +947,516 @@ select.campo option {
   font-size: 0.8rem;
 }
 
+/* ===== Tarjetas enlazadas al detalle (juego.html) ===== */
+a.tarjeta,
+.tarjeta-titulo a,
+.tarjeta-enlace-media {
+  color: inherit;
+  text-decoration: none;
+}
+
+.tarjeta-enlace-media {
+  display: block;
+}
+
+.tarjeta-titulo a:hover {
+  color: #cdeeff;
+}
+
+.tarjeta-titulo a:focus-visible,
+a.tarjeta:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ===== Detalle de juego ===== */
+.migas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 1.75rem;
+  color: var(--texto-suave);
+  font-size: 0.86rem;
+}
+
+.migas a {
+  color: var(--acento);
+  text-decoration: none;
+}
+
+.migas a:hover {
+  text-decoration: underline;
+}
+
+.detalle {
+  display: grid;
+  grid-template-columns: minmax(240px, 360px) 1fr;
+  gap: clamp(1.5rem, 4vw, 3rem);
+  align-items: start;
+  margin-bottom: 3rem;
+}
+
+.detalle-media {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: #0e151d;
+  box-shadow: var(--sombra-suave);
+}
+
+.detalle-media img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+}
+
+.detalle-descuento {
+  position: absolute;
+  top: 0.9rem;
+  right: 0.9rem;
+  padding: 0.32rem 0.6rem;
+  border-radius: 6px;
+  background: var(--oferta);
+  color: #101700;
+  font-family: var(--display);
+  font-size: 0.92rem;
+  font-weight: 800;
+  box-shadow: 0 6px 20px rgba(164, 208, 7, 0.22);
+}
+
+.detalle-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.detalle-plataforma {
+  margin: 0;
+  color: var(--acento);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.detalle-titulo {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(1.7rem, 4vw, 2.7rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+
+.detalle-etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.detalle-etiquetas span {
+  padding: 0.3rem 0.65rem;
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+  background: var(--superficie-alta);
+  color: var(--texto-medio);
+  font-size: 0.78rem;
+}
+
+.detalle-descripcion {
+  margin: 0;
+  max-width: 64ch;
+  color: var(--texto-suave);
+  font-size: 0.98rem;
+  line-height: 1.65;
+}
+
+.detalle-precios {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.detalle-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+
+.detalle-ficha {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.9rem;
+  margin: 0.3rem 0 0;
+  padding: 1.1rem 1.2rem;
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.detalle-ficha dt {
+  color: var(--texto-tenue);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.detalle-ficha dd {
+  margin: 0.25rem 0 0;
+  color: var(--texto);
+  font-size: 0.92rem;
+}
+
+/* ===== Lista de deseos ===== */
+.boton-lista--activa {
+  border-color: rgba(255, 107, 134, 0.45);
+  background: rgba(255, 107, 134, 0.12);
+  color: #ff8fa3;
+}
+
+.boton-lista--activa:hover {
+  border-color: rgba(255, 107, 134, 0.6);
+  background: rgba(255, 107, 134, 0.18);
+  color: #ff9fb0;
+}
+
+/* ===== Reseñas ===== */
+.resena-resumen {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+
+.resena-login,
+.caja-login {
+  margin: 0 0 1.25rem;
+  padding: 0.85rem 1rem;
+  border: 1px dashed var(--borde-fuerte);
+  border-radius: 10px;
+  color: var(--texto-suave);
+  font-size: 0.92rem;
+}
+
+.resena-login a,
+.caja-login a {
+  color: var(--acento);
+  font-weight: 600;
+}
+
+.caja-login--compacta {
+  margin: 0.75rem 0 0;
+}
+
+.resena-form {
+  max-width: 640px;
+  margin-bottom: 1.5rem;
+  padding: clamp(1.2rem, 3vw, 1.8rem);
+}
+
+.resena-form textarea.campo {
+  min-height: 110px;
+  resize: vertical;
+  line-height: 1.55;
+}
+
+.estrellas {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.estrella {
+  padding: 0.1rem 0.2rem;
+  border: 0;
+  background: none;
+  color: var(--texto-tenue);
+  font-size: 1.7rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: color var(--transicion), transform 160ms ease;
+}
+
+.estrella:hover {
+  transform: scale(1.12);
+  color: var(--oferta-brillo);
+}
+
+.estrella--activa {
+  color: var(--oferta);
+}
+
+.estrella:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.resena-form-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+
+.lista-resenas {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin: 0;
+  padding: 0;
+}
+
+.resena {
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  background: linear-gradient(180deg, var(--superficie-alta), #141c26);
+}
+
+.resena-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.55rem;
+}
+
+.resena-avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--acento-tenue);
+  color: var(--acento);
+  font-family: var(--display);
+  font-weight: 700;
+}
+
+.resena-quien {
+  min-width: 0;
+}
+
+.resena-autor {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.resena-fecha {
+  margin: 0;
+  color: var(--texto-tenue);
+  font-size: 0.78rem;
+}
+
+.resena-estrellas {
+  margin-left: auto;
+  color: var(--oferta);
+  font-size: 0.92rem;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+
+.resena-texto {
+  margin: 0;
+  color: var(--texto-medio);
+  font-size: 0.92rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.resena-acciones {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.7rem;
+}
+
+.resena-acciones .boton {
+  padding: 0.4rem 0.7rem;
+  font-size: 0.78rem;
+}
+
+/* ===== Comunidad ===== */
+.publicar-form {
+  max-width: 680px;
+  margin-bottom: 2rem;
+  padding: clamp(1.2rem, 3vw, 1.8rem);
+}
+
+.lista-posts {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  margin: 0;
+  padding: 0;
+}
+
+.post {
+  padding: clamp(1rem, 2.5vw, 1.4rem);
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+  background: linear-gradient(180deg, var(--superficie-alta), #141c26);
+}
+
+.post-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.post-tipo {
+  padding: 0.25rem 0.6rem;
+  border: 1px solid rgba(102, 192, 244, 0.32);
+  border-radius: 999px;
+  background: var(--acento-tenue);
+  color: var(--acento);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.post-fecha {
+  color: var(--texto-tenue);
+  font-size: 0.78rem;
+}
+
+.post-titulo {
+  margin: 0 0 0.4rem;
+  font-size: 1.18rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.post-contenido {
+  margin: 0 0 0.6rem;
+  color: var(--texto-medio);
+  font-size: 0.93rem;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.post-autor {
+  margin: 0 0 0.8rem;
+  color: var(--texto-suave);
+  font-size: 0.82rem;
+}
+
+.post-autor span {
+  color: var(--texto-medio);
+  font-weight: 600;
+}
+
+.post-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.post-acciones .boton {
+  padding: 0.45rem 0.75rem;
+  font-size: 0.8rem;
+}
+
+.post-like--activo {
+  border-color: rgba(255, 107, 134, 0.4);
+  background: rgba(255, 107, 134, 0.12);
+  color: #ff8fa3;
+}
+
+.post-comentarios {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--borde);
+}
+
+.lista-comentarios {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  margin: 0 0 0.9rem;
+  padding: 0;
+}
+
+.comentario {
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.comentario-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 0.35rem;
+}
+
+.comentario-avatar {
+  width: 28px;
+  height: 28px;
+  font-size: 0.78rem;
+}
+
+.comentario-autor {
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.comentario-borrar {
+  margin-left: auto;
+  padding: 0.2rem 0.45rem;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: var(--texto-tenue);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: color var(--transicion), background var(--transicion);
+}
+
+.comentario-borrar:hover {
+  background: rgba(255, 107, 134, 0.12);
+  color: var(--peligro);
+}
+
+.comentario-texto {
+  margin: 0;
+  color: var(--texto-medio);
+  font-size: 0.88rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.comentario-form {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+}
+
+.comentario-form .campo {
+  flex: 1;
+  min-height: 44px;
+  resize: vertical;
+}
+
+.comentario-form .boton {
+  white-space: nowrap;
+}
+
 /* ===== Avisos y estados ===== */
 .aviso {
   margin: 0 0 1rem;
@@ -1031,6 +1541,22 @@ select.campo option {
 
 .error:empty {
   display: none;
+}
+
+.recuperar {
+  margin: 0 0 1rem;
+  padding: 0.9rem 1rem;
+  border: 1px dashed var(--borde-fuerte);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.recuperar .texto-form {
+  margin: 0 0 0.75rem;
+}
+
+.recuperar .aviso {
+  margin: 0 0 0.75rem;
 }
 
 .avatar {
@@ -1905,5 +2431,16 @@ select.campo option {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* ===== Detalle de juego: una columna en pantallas chicas ===== */
+@media (max-width: 860px) {
+  .detalle {
+    grid-template-columns: 1fr;
+  }
+
+  .detalle-media {
+    max-width: 320px;
   }
 }

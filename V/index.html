@@ -24,14 +24,14 @@
       </div>
 
       <div class="grid-juegos" data-bind="each: destacados">
-        <article class="tarjeta">
+        <a class="tarjeta" data-bind="href: enlace">
           <img class="tarjeta-imagen" data-bind="src: imagen, alt: titulo, respaldo: imagenRespaldo">
           <div class="tarjeta-cuerpo">
             <h3 class="tarjeta-titulo" data-bind="text: titulo"></h3>
             <p class="tarjeta-meta" data-bind="text: plataforma"></p>
             <p class="tarjeta-precio" data-bind="text: precioTexto"></p>
           </div>
-        </article>
+        </a>
       </div>
     </section>
   </main>
@@ -44,6 +44,7 @@
   <script src="../MV/motor.js"></script>
   <script src="../MV/navbar.js"></script>
   <script src="../MV/auth-bridge.js"></script>
+  <script src="../MV/mapeo-juegos.js"></script>
   <script src="../MV/inicio.js"></script>
   <script src="../MV/app.js"></script>
 </body>

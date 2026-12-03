@@ -24,15 +24,27 @@
         <input class="campo" type="email" placeholder="tu@correo.com" data-bind="value: email">
       </label>
 
-      <label class="campo-grupo">
+      <label class="campo-grupo" data-bind="show: sinRecuperar">
         <span>Contrasena</span>
         <input class="campo" type="password" placeholder="Minimo 6 caracteres" data-bind="value: password">
       </label>
 
       <p class="error" data-bind="show: hayError, text: error"></p>
 
-      <button class="boton boton-primario boton-ancho" type="submit" data-bind="text: textoBoton, disabled: cargando"></button>
+      <div class="recuperar" data-bind="show: modoRecuperar">
+        <p class="texto-form">
+          Escribe tu correo y te enviaremos un enlace para crear una contrasena nueva.
+        </p>
+        <p class="aviso" data-bind="show: hayMensajeRecuperar, text: mensajeRecuperar"></p>
+        <button class="boton boton-primario boton-ancho" type="button"
+          data-bind="click: enviarRecuperacion, disabled: recuperando, text: textoRecuperar"></button>
+      </div>
 
+      <button class="boton boton-primario boton-ancho" type="submit" data-bind="show: sinRecuperar, text: textoBoton, disabled: cargando"></button>
+
+      <p class="texto-form pie-form" data-bind="show: sinRegistro">
+        <a href="#" data-bind="click: alternarRecuperar, text: textoEnlaceRecuperar"></a>
+      </p>
       <p class="texto-form pie-form" data-bind="show: esRegistro">Ya tienes cuenta? <a href="login.html">Inicia sesion</a></p>
       <p class="texto-form pie-form" data-bind="show: sinRegistro">No tienes cuenta? <a href="registro.html">Registrate</a></p>
     </form>

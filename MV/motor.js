@@ -118,6 +118,14 @@ function buscarRuta(ambitos, ruta) {
       }
       padre = valor;
       valor = valor[partes[j]];
+      // Si el valor intermedio es un observable/computed, hay que
+      // desenvolverlo para poder seguir avanzando por la ruta
+      // (p. ej. destacado.titulo o juego.titulo). El ultimo valor de la
+      // ruta NO se desenvuelve aqui: eso lo hace resolver(), para que
+      // resolverEscribible() siga recibiendo el observable.
+      if (j < partes.length - 1 && esObservable(valor)) {
+        valor = valor.get();
+      }
     }
     if (encontrado && valor !== undefined) {
       return { valor: valor, padre: padre };
@@ -186,7 +194,7 @@ function aplicarDirectivas(el, ambitos, d) {
     });
   }
 
-  ["href", "alt", "title", "placeholder", "type", "style", "aria-valuenow"].forEach(function (atributo) {
+  ["href", "alt", "title", "placeholder", "type", "style", "aria-valuenow", "aria-label"].forEach(function (atributo) {
     const ruta = d[atributo];
     if (ruta === undefined) {
       return;

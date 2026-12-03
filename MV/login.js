@@ -41,6 +41,49 @@ class LoginViewModel {
     this.sinRegistro = computed(() => true);
     this.titulo = computed(() => "Iniciar sesion");
     this.textoBoton = computed(() => this.cargando.get() ? "Entrando..." : "Entrar");
+
+    // ===== Recuperar contraseña (Fase D) =====
+    this.recuperando = observable(false);     // modo "enviando correo"
+    this.modoRecuperar = observable(false);   // modo "mostrar formulario"
+    this.mensajeRecuperar = observable("");
+    this.hayMensajeRecuperar = computed(() => this.mensajeRecuperar.get().length > 0);
+    this.sinRecuperar = computed(() => !this.modoRecuperar.get());
+    this.textoRecuperar = computed(() =>
+      this.recuperando.get() ? "Enviando..." : "Enviar enlace");
+    this.textoEnlaceRecuperar = computed(() =>
+      this.modoRecuperar.get() ? "Volver a iniciar sesion" : "Olvide mi contrasena");
+  }
+
+  // Alterna entre el formulario de login y el de recuperación.
+  alternarRecuperar() {
+    this.modoRecuperar.set(!this.modoRecuperar.get());
+    this.mensajeRecuperar.set("");
+    this.error.set("");
+  }
+
+  async enviarRecuperacion() {
+    const email = this.email.get().trim();
+    if (!email) {
+      this.mensajeRecuperar.set("Escribe tu correo electronico.");
+      return;
+    }
+    if (this.recuperando.get()) {
+      return;
+    }
+    this.recuperando.set(true);
+    this.mensajeRecuperar.set("");
+    try {
+      const auth = await import("../M/auth.model.js");
+      await auth.recuperarContrasena(email);
+      this.mensajeRecuperar.set(
+        "Listo. Si existe una cuenta con ese correo, te enviamos un enlace para crear una contrasena nueva. Revisa tu bandeja de entrada (y spam)."
+      );
+    } catch (e) {
+      console.error("No se pudo enviar el correo de recuperacion", e);
+      this.mensajeRecuperar.set(e.message || "No se pudo enviar el correo de recuperacion.");
+    } finally {
+      this.recuperando.set(false);
+    }
   }
 
   enviar() {

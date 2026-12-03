@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LEVEL_UP — Juego</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body data-page="juego">
+  <header id="navbar"></header>
+
+  <main id="app">
+    <nav class="migas" aria-label="Ruta de navegación" data-bind="show: hayJuego">
+      <a href="catalogo.html">Catálogo</a>
+      <span aria-hidden="true">/</span>
+      <span data-bind="text: juego.titulo"></span>
+    </nav>
+
+    <p class="vacio" data-bind="show: cargando">Cargando el juego…</p>
+
+    <div class="vacio" data-bind="show: noEncontrado">
+      <p>No encontramos ese juego. Puede que haya sido retirado de la tienda.</p>
+      <p><a class="boton boton-suave" href="catalogo.html">Ver todo el catálogo</a></p>
+    </div>
+
+    <section class="detalle" data-bind="show: hayJuego" aria-labelledby="detalle-titulo">
+      <div class="detalle-media">
+        <img data-bind="src: juego.imagen, alt: juego.titulo, respaldo: juego.imagenRespaldo" alt="">
+        <span class="detalle-descuento" data-bind="show: juego.tieneDescuento, text: juego.descuentoTexto"></span>
+      </div>
+
+      <div class="detalle-info">
+        <p class="detalle-plataforma" data-bind="text: juego.plataforma"></p>
+        <h1 class="detalle-titulo" id="detalle-titulo" data-bind="text: juego.titulo"></h1>
+
+        <div class="detalle-etiquetas">
+          <span data-bind="show: juego.genero, text: juego.genero"></span>
+          <span data-bind="show: juego.hayFecha, text: juego.fechaLanzamiento"></span>
+        </div>
+
+        <p class="detalle-descripcion" data-bind="text: juego.descripcion"></p>
+
+        <div class="detalle-precios">
+          <div class="hero-precio">
+            <s class="hero-precio__antes" data-bind="show: juego.tieneDescuento, text: juego.precioOriginalTexto"></s>
+            <span class="hero-precio__ahora" data-bind="text: juego.precioTexto"></span>
+          </div>
+          <span class="descuento-grande" data-bind="show: juego.tieneDescuento, text: juego.descuentoTexto"></span>
+        </div>
+
+        <div class="detalle-acciones">
+          <button class="boton boton-primario boton-grande" data-bind="click: comprar">Comprar</button>
+          <button type="button" data-bind="click: alternarWishlist, class: claseWishlist, disabled: guardandoLista, text: textoWishlist">♡ Lista de deseos</button>
+          <a class="boton boton-fantasma boton-grande" href="catalogo.html">Volver al catálogo</a>
+        </div>
+
+        <p class="aviso" data-bind="show: hayMensaje, text: mensaje"></p>
+
+        <dl class="detalle-ficha" data-bind="show: juego.hayFicha">
+          <div data-bind="show: juego.hayDesarrollador">
+            <dt>Desarrollador</dt>
+            <dd data-bind="text: juego.desarrollador"></dd>
+          </div>
+          <div data-bind="show: juego.distribuidor">
+            <dt>Distribuidor</dt>
+            <dd data-bind="text: juego.distribuidor"></dd>
+          </div>
+          <div data-bind="show: juego.hayFecha">
+            <dt>Lanzamiento</dt>
+            <dd data-bind="text: juego.fechaLanzamiento"></dd>
+          </div>
+          <div data-bind="show: juego.hayGeneros">
+            <dt>Géneros</dt>
+            <dd data-bind="text: juego.generosTexto"></dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="seccion" data-bind="show: hayJuego" aria-labelledby="resenas-titulo">
+      <div class="seccion-cabecera">
+        <h2 id="resenas-titulo">Reseñas</h2>
+        <p class="resena-resumen" data-bind="text: resumenResenas"></p>
+      </div>
+
+      <p class="resena-login" data-bind="show: sinSesion">
+        <a href="login.html">Inicia sesión</a> para dejar tu reseña de este juego.
+      </p>
+
+      <form class="tarjeta-form resena-form" data-bind="show: haySesion, submit: enviarResena">
+        <h3 class="titulo-form" data-bind="text: textoFormulario"></h3>
+        <p class="texto-form">Tu opinión ayuda a otros jugadores a decidir.</p>
+
+        <div class="campo-grupo">
+          <span id="resena-estrellas-etiqueta">Calificación</span>
+          <div class="estrellas" role="group" aria-labelledby="resena-estrellas-etiqueta" data-bind="each: estrellas">
+            <button type="button" class="estrella" data-bind="class: clase, aria-label: etiqueta, click: elegirEstrella">★</button>
+          </div>
+        </div>
+
+        <label class="campo-grupo">
+          <span>Tu reseña</span>
+          <textarea class="campo" rows="4" maxlength="800" placeholder="¿Qué te gustó o qué mejoraría?" data-bind="value: comentario"></textarea>
+        </label>
+
+        <p class="aviso" data-bind="show: hayMensajeResena, text: mensajeResena"></p>
+
+        <div class="resena-form-acciones">
+          <button class="boton boton-primario" type="submit" data-bind="disabled: enviando, text: textoEnvio">Publicar reseña</button>
+          <button class="boton boton-fantasma" type="button" data-bind="show: tieneResena, click: eliminarResena">Borrar mi reseña</button>
+        </div>
+      </form>
+
+      <ul class="lista-resenas" data-bind="show: hayResenas, each: resenas">
+        <li class="resena">
+          <div class="resena-cabecera">
+            <span class="resena-avatar" data-bind="text: inicial" aria-hidden="true"></span>
+            <div class="resena-quien">
+              <p class="resena-autor" data-bind="text: userName"></p>
+              <p class="resena-fecha" data-bind="text: fecha"></p>
+            </div>
+            <span class="resena-estrellas" data-bind="text: estrellasTexto" aria-hidden="true"></span>
+          </div>
+          <p class="resena-texto" data-bind="text: comment"></p>
+          <div class="resena-acciones" data-bind="show: esMia">
+            <button class="boton boton-suave" type="button" data-bind="click: editarResena">Editar</button>
+            <button class="boton boton-fantasma" type="button" data-bind="click: eliminarResena">Borrar</button>
+          </div>
+        </li>
+      </ul>
+
+      <p class="vacio" data-bind="show: sinResenas">Sé la primera persona en reseñar este juego.</p>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <p>© 2026 LEVEL_UP — Proyecto académico de tienda de videojuegos.</p>
+  </footer>
+
+  <script src="../M/modelo.js"></script>
+  <script src="../MV/motor.js"></script>
+  <script src="../MV/navbar.js"></script>
+  <script src="../MV/auth-bridge.js"></script>
+  <script src="../MV/mapeo-juegos.js"></script>
+  <script src="../MV/juego.js"></script>
+  <script src="../MV/app.js"></script>
+</body>
+</html>

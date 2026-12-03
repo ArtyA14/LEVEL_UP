@@ -180,7 +180,10 @@
       precioTexto: formatearPrecio(precio),
       precioOriginalTexto: formatearPrecio(precioOriginal),
       plataformaCorta: String(juego.plataforma || "").split(",")[0].trim(),
-      imagenRespaldo: respaldo(juego.titulo)
+      imagenRespaldo: respaldo(juego.titulo),
+      // Enlace al detalle del juego (V/juego.html). Mapea con el campo
+      // `enlace` que genera MV/mapeo-juegos.js para los juegos de Firestore.
+      enlace: "juego.html?id=" + encodeURIComponent(String(juego.id))
     });
   }
 

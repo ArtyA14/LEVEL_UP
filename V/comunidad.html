@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LEVEL_UP — Comunidad</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body data-page="comunidad">
+  <header id="navbar"></header>
+
+  <main id="app">
+    <header class="catalogo-encabezado">
+      <div>
+        <h1 class="titulo-pagina">Comunidad</h1>
+        <p class="subtitulo-pagina">Comparte tus partidas, pregunta a otros jugadores y encuentra guías.</p>
+      </div>
+      <p class="catalogo-encabezado__nota"><span class="punto-oferta" aria-hidden="true"></span>Foro de jugadores</p>
+    </header>
+
+    <!-- ===== Crear publicación ===== -->
+    <p class="caja-login" data-bind="show: sinSesion">
+      <a href="login.html">Inicia sesión</a> para publicar, comentar o dar me gusta.
+    </p>
+
+    <form class="tarjeta-form publicar-form" data-bind="show: haySesion, submit: crearPost">
+      <h3 class="titulo-form">Nueva publicación</h3>
+      <p class="texto-form">¿Qué quieres compartir con los demás jugadores?</p>
+
+      <label class="campo-grupo">
+        <span>Título</span>
+        <input class="campo" type="text" maxlength="120" placeholder="¿De qué quieres hablar?" data-bind="value: titulo">
+      </label>
+
+      <div class="campo-grupo">
+        <span>Tipo</span>
+        <select class="campo" data-bind="each: tipos, value: tipo" aria-label="Tipo de publicación">
+          <option data-bind="text: etiqueta, value: valor"></option>
+        </select>
+      </div>
+
+      <label class="campo-grupo">
+        <span>Publicación</span>
+        <textarea class="campo" rows="4" maxlength="2000" placeholder="Escribe aquí…" data-bind="value: contenido"></textarea>
+      </label>
+
+      <p class="aviso" data-bind="show: hayMensajePublicar, text: mensajePublicar"></p>
+
+      <button class="boton boton-primario" type="submit" data-bind="disabled: enviando, text: textoEnvio">Publicar</button>
+    </form>
+
+    <p class="aviso" data-bind="show: hayMensaje, text: mensaje"></p>
+
+    <!-- ===== Feed ===== -->
+    <section class="seccion" aria-labelledby="feed-titulo">
+      <div class="seccion-cabecera">
+        <h2 id="feed-titulo">Publicaciones</h2>
+        <p class="resena-resumen" data-bind="text: resumenPosts"></p>
+      </div>
+
+      <p class="vacio" data-bind="show: cargando">Cargando publicaciones…</p>
+      <p class="vacio" data-bind="show: sinPosts">Aún no hay publicaciones. ¡Sé el primero en escribir una!</p>
+
+      <ul class="lista-posts" data-bind="show: hayPosts, each: posts">
+        <li class="post">
+          <div class="post-cabecera">
+            <span class="post-tipo" data-bind="text: tipoTexto"></span>
+            <span class="post-fecha" data-bind="text: fecha"></span>
+          </div>
+
+          <h3 class="post-titulo" data-bind="text: title"></h3>
+          <p class="post-contenido" data-bind="text: content"></p>
+          <p class="post-autor">Por <span data-bind="text: authorName"></span></p>
+
+          <div class="post-acciones">
+            <button class="post-like" type="button" data-bind="class: claseLike, text: textoLike, click: alternarLike">♡ 0</button>
+            <button class="boton boton-suave" type="button" data-bind="text: textoComentarios, click: toggleComentarios">💬 Comentarios</button>
+            <button class="boton boton-fantasma" type="button" data-bind="show: esMio, click: borrarPost">Borrar</button>
+          </div>
+
+          <!-- Comentarios del post (uno abierto a la vez) -->
+          <div class="post-comentarios" data-bind="show: abierto">
+            <p class="vacio" data-bind="show: cargandoComentarios">Cargando comentarios…</p>
+            <p class="vacio" data-bind="show: sinComentarios">No hay comentarios todavía. Sé el primero en comentar.</p>
+
+            <ul class="lista-comentarios" data-bind="show: hayComentarios, each: comentarios">
+              <li class="comentario">
+                <div class="comentario-cabecera">
+                  <span class="resena-avatar comentario-avatar" data-bind="text: inicial" aria-hidden="true"></span>
+                  <p class="comentario-autor" data-bind="text: authorName"></p>
+                  <span class="post-fecha" data-bind="text: fecha"></span>
+                  <button class="comentario-borrar" type="button" data-bind="show: esMio, click: borrarComentario" aria-label="Borrar comentario">✕</button>
+                </div>
+                <p class="comentario-texto" data-bind="text: content"></p>
+              </li>
+            </ul>
+
+            <form class="comentario-form" data-bind="show: haySesion, submit: agregarComentario">
+              <textarea class="campo" rows="2" maxlength="600" placeholder="Escribe un comentario…" data-bind="value: nuevoComentario" aria-label="Nuevo comentario"></textarea>
+              <button class="boton boton-primario" type="submit" data-bind="disabled: enviandoComentario">Comentar</button>
+            </form>
+
+            <p class="caja-login caja-login--compacta" data-bind="show: sinSesion">
+              <a href="login.html">Inicia sesión</a> para comentar.
+            </p>
+
+            <p class="aviso" data-bind="show: hayMensajeComentarios, text: mensajeComentarios"></p>
+          </div>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <p>© 2026 LEVEL_UP — Proyecto académico de tienda de videojuegos.</p>
+  </footer>
+
+  <script src="../M/modelo.js"></script>
+  <script src="../MV/motor.js"></script>
+  <script src="../MV/navbar.js"></script>
+  <script src="../MV/auth-bridge.js"></script>
+  <script src="../MV/comunidad.js"></script>
+  <script src="../MV/app.js"></script>
+</body>
+</html>

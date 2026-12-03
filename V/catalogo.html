@@ -43,6 +43,7 @@
 
         <div class="hero-destacado__acciones">
           <button class="boton boton-primario boton-grande" data-bind="click: comprarDestacado">Comprar oferta</button>
+          <a class="boton boton-suave boton-grande" data-bind="href: destacado.enlace">Ver detalle</a>
           <a class="boton boton-fantasma boton-grande" href="#catalogo">Ver todo el catálogo</a>
         </div>
       </div>
@@ -98,13 +99,15 @@
       <div class="grid-juegos" data-bind="each: resultados">
         <article class="tarjeta">
           <div class="tarjeta-media">
-            <img class="tarjeta-imagen" data-bind="src: imagen, alt: titulo, respaldo: imagenRespaldo">
+            <a class="tarjeta-enlace-media" data-bind="href: enlace" tabindex="-1" aria-hidden="true">
+              <img class="tarjeta-imagen" data-bind="src: imagen, alt: titulo, respaldo: imagenRespaldo">
+            </a>
             <span class="tarjeta-descuento" data-bind="show: tieneDescuento, text: descuentoTexto"></span>
             <span class="tarjeta-genero" data-bind="text: genero"></span>
           </div>
           <div class="tarjeta-cuerpo">
             <p class="tarjeta-plataforma" data-bind="text: plataformaCorta"></p>
-            <h3 class="tarjeta-titulo" data-bind="text: titulo"></h3>
+            <h3 class="tarjeta-titulo"><a data-bind="href: enlace, text: titulo"></a></h3>
             <p class="tarjeta-descripcion" data-bind="text: descripcion"></p>
             <div class="tarjeta-pie">
               <div class="tarjeta-precios">
@@ -129,6 +132,7 @@
   <script src="../MV/motor.js"></script>
   <script src="../MV/navbar.js"></script>
   <script src="../MV/auth-bridge.js"></script>
+  <script src="../MV/mapeo-juegos.js"></script>
   <script src="../MV/catalogo.js"></script>
   <script src="../MV/app.js"></script>
 </body>

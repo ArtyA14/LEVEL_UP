@@ -1,6 +1,6 @@
 import { db } from "./firebase-config.js";
 import {
-  collection, doc, getDoc, getDocs, setDoc, updateDoc, serverTimestamp
+  collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 function userDoc(uid) {
@@ -63,4 +63,30 @@ export async function updateUserProfile(uid, datos = {}) {
     updatedAt: serverTimestamp()
   });
   return getUserById(uid);
+}
+
+/* ===== LISTA DE DESEOS =====
+   Subcolección users/{uid}/wishlist/{gameId}: el ID del documento es
+   el gameId, así un juego no se puede repetir en la lista. */
+
+// Leer: ids de los juegos en la lista de deseos del usuario.
+export async function getWishlistGameIds(uid) {
+  const snap = await getDocs(collection(db, "users", uid, "wishlist"));
+  return snap.docs.map(d => d.id);
+}
+
+// Agregar: guarda también título y portada para mostrar la lista
+// sin tener que leer cada juego de Firestore.
+export async function addToWishlist(uid, gameId, datos = {}) {
+  await setDoc(doc(db, "users", uid, "wishlist", gameId), {
+    gameId,
+    title: datos.title || "",
+    coverUrl: datos.coverUrl || "",
+    addedAt: serverTimestamp()
+  });
+}
+
+// Quitar: borra el documento del juego en la lista.
+export async function removeFromWishlist(uid, gameId) {
+  await deleteDoc(doc(db, "users", uid, "wishlist", gameId));
 }
