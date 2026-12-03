@@ -186,7 +186,7 @@ function aplicarDirectivas(el, ambitos, d) {
     });
   }
 
-  ["href", "alt", "title", "placeholder", "type"].forEach(function (atributo) {
+  ["href", "alt", "title", "placeholder", "type", "style", "aria-valuenow"].forEach(function (atributo) {
     const ruta = d[atributo];
     if (ruta === undefined) {
       return;

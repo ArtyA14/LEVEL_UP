@@ -9,73 +9,118 @@
 <body data-page="cuenta">
   <header id="navbar"></header>
 
-  <main id="app" class="centrado">
-    <section class="tarjeta-perfil">
-      <div class="avatar" data-bind="text: inicial"></div>
-      <h1 class="titulo-form">Hola, <span data-bind="text: nombre"></span></h1>
-      <p class="texto-form" data-bind="text: email"></p>
-      <p class="texto-form">Juegos disponibles en la tienda: <strong data-bind="text: totalJuegos"></strong></p>
+  <main id="app" class="pagina-cuenta">
+    <section class="perfil-cuenta">
+      <header class="perfil-hero">
+        <div class="avatar" data-bind="text: inicial" aria-hidden="true"></div>
+        <div class="perfil-hero__info">
+          <p class="perfil-hero__usuario" data-bind="show: tieneUsuario, text: usuarioTexto"></p>
+          <h1 class="perfil-hero__nombre">
+            <span data-bind="text: nombre"></span>
+            <span class="badge-admin badge-admin--admin" data-bind="show: esAdmin">Admin</span>
+          </h1>
+          <p class="perfil-hero__email" data-bind="text: email"></p>
 
-      <dl class="perfil-datos">
-        <div class="perfil-dato">
-          <dt>País</dt>
-          <dd data-bind="text: paisTexto"></dd>
+          <div class="perfil-nivel">
+            <span class="perfil-nivel__nivel">Nivel <strong data-bind="text: nivel"></strong></span>
+            <div class="perfil-nivel__pista" role="progressbar" aria-label="Experiencia acumulada" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-bind="aria-valuenow: xpPorcentaje">
+              <span class="perfil-nivel__relleno" data-bind="style: estiloXp"></span>
+            </div>
+            <span class="perfil-nivel__xp" data-bind="text: xpTexto"></span>
+          </div>
         </div>
-        <div class="perfil-dato">
-          <dt>Edad</dt>
-          <dd data-bind="text: edadTexto"></dd>
-        </div>
-        <div class="perfil-dato perfil-dato--ancho">
-          <dt>Géneros favoritos</dt>
-          <dd data-bind="text: generosTexto"></dd>
-        </div>
-      </dl>
+      </header>
 
-      <div class="acciones">
+      <div class="perfil-paneles">
+        <section class="perfil-panel">
+          <h2 class="perfil-panel__titulo">Datos de la cuenta</h2>
+          <dl class="perfil-datos">
+            <div class="perfil-dato">
+              <dt>País</dt>
+              <dd data-bind="text: paisTexto"></dd>
+            </div>
+            <div class="perfil-dato">
+              <dt>Edad</dt>
+              <dd data-bind="text: edadTexto"></dd>
+            </div>
+            <div class="perfil-dato">
+              <dt>Miembro desde</dt>
+              <dd data-bind="text: miembroDesde"></dd>
+            </div>
+            <div class="perfil-dato">
+              <dt>Juegos en la tienda</dt>
+              <dd data-bind="text: totalJuegos"></dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="perfil-panel">
+          <h2 class="perfil-panel__titulo">Géneros favoritos</h2>
+          <div class="perfil-generos" data-bind="each: generosVisibles">
+            <span class="perfil-chip" data-bind="text: etiqueta"></span>
+          </div>
+          <p class="perfil-vacio" data-bind="show: sinGeneros">Aún no eliges géneros favoritos.</p>
+        </section>
+      </div>
+
+      <section class="perfil-panel">
+        <h2 class="perfil-panel__titulo">Sobre ti</h2>
+        <p class="perfil-bio" data-bind="text: bioTexto"></p>
+      </section>
+
+      <div class="acciones perfil-acciones">
         <a class="boton boton-primario" href="catalogo.html">Ir al catálogo</a>
         <button class="boton boton-suave" type="button" data-bind="click: abrirEdicion">Editar preferencias</button>
-        <button class="boton boton-fantasma" type="button" data-bind="click: cerrarSesion">Cerrar sesión</button>
+        <button class="boton boton-peligro" type="button" data-bind="click: cerrarSesion">Cerrar sesión</button>
       </div>
 
       <form class="perfil-edicion" data-bind="show: editando, submit: guardar">
-        <h2 class="perfil-edicion__titulo">Editar preferencias</h2>
+        <h2 class="perfil-panel__titulo">Editar preferencias</h2>
 
-        <label class="campo-grupo">
-          <span>País</span>
-          <select class="campo" data-bind="value: paisEdicion">
-            <option value="">Selecciona tu país</option>
-            <option value="México">México</option>
-            <option value="Argentina">Argentina</option>
-            <option value="Bolivia">Bolivia</option>
-            <option value="Chile">Chile</option>
-            <option value="Colombia">Colombia</option>
-            <option value="Costa Rica">Costa Rica</option>
-            <option value="Cuba">Cuba</option>
-            <option value="Ecuador">Ecuador</option>
-            <option value="El Salvador">El Salvador</option>
-            <option value="España">España</option>
-            <option value="Estados Unidos">Estados Unidos</option>
-            <option value="Guatemala">Guatemala</option>
-            <option value="Honduras">Honduras</option>
-            <option value="Nicaragua">Nicaragua</option>
-            <option value="Panamá">Panamá</option>
-            <option value="Paraguay">Paraguay</option>
-            <option value="Perú">Perú</option>
-            <option value="República Dominicana">República Dominicana</option>
-            <option value="Uruguay">Uruguay</option>
-            <option value="Venezuela">Venezuela</option>
-            <option value="Otro">Otro</option>
-          </select>
-        </label>
+        <div class="perfil-form-grid">
+          <label class="campo-grupo">
+            <span>País</span>
+            <select class="campo" name="pais" data-bind="value: paisEdicion">
+              <option value="">Selecciona tu país</option>
+              <option value="México">México</option>
+              <option value="Argentina">Argentina</option>
+              <option value="Bolivia">Bolivia</option>
+              <option value="Chile">Chile</option>
+              <option value="Colombia">Colombia</option>
+              <option value="Costa Rica">Costa Rica</option>
+              <option value="Cuba">Cuba</option>
+              <option value="Ecuador">Ecuador</option>
+              <option value="El Salvador">El Salvador</option>
+              <option value="España">España</option>
+              <option value="Estados Unidos">Estados Unidos</option>
+              <option value="Guatemala">Guatemala</option>
+              <option value="Honduras">Honduras</option>
+              <option value="Nicaragua">Nicaragua</option>
+              <option value="Panamá">Panamá</option>
+              <option value="Paraguay">Paraguay</option>
+              <option value="Perú">Perú</option>
+              <option value="República Dominicana">República Dominicana</option>
+              <option value="Uruguay">Uruguay</option>
+              <option value="Venezuela">Venezuela</option>
+              <option value="Otro">Otro</option>
+            </select>
+          </label>
+
+          <label class="campo-grupo">
+            <span>Bio</span>
+            <textarea class="campo" name="bio" rows="3" maxlength="280" placeholder="Cuéntale a la comunidad qué juegos te gustan…" data-bind="value: bioEdicion"></textarea>
+            <span class="campo-ayuda">Máximo 280 caracteres. Aparece en tu perfil.</span>
+          </label>
+        </div>
 
         <div class="campo-grupo">
-          <span>Géneros favoritos</span>
-          <div class="filtros-rapidos chips-form" data-bind="each: chips" role="group" aria-label="Géneros favoritos">
+          <span id="generos-form-etiqueta">Géneros favoritos</span>
+          <div class="filtros-rapidos chips-form" data-bind="each: chips" role="group" aria-labelledby="generos-form-etiqueta">
             <button class="filtro-chip" type="button" data-bind="text: etiqueta, class: clase, click: alternar"></button>
           </div>
         </div>
 
-        <p class="error" data-bind="show: hayError, text: error"></p>
+        <p class="error" role="status" aria-live="polite" data-bind="text: error"></p>
 
         <div class="acciones">
           <button class="boton boton-primario" type="submit" data-bind="text: textoGuardar, disabled: guardando"></button>

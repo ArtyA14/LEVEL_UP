@@ -971,8 +971,7 @@ select.campo option {
   padding-top: clamp(2rem, 6vw, 5rem);
 }
 
-.tarjeta-form,
-.tarjeta-perfil {
+.tarjeta-form {
   width: 100%;
   max-width: 440px;
   padding: clamp(1.5rem, 4vw, 2.4rem);
@@ -1028,6 +1027,10 @@ select.campo option {
   margin: 0 0 1rem;
   color: var(--peligro);
   font-size: 0.85rem;
+}
+
+.error:empty {
+  display: none;
 }
 
 .avatar {
@@ -1136,23 +1139,148 @@ select.campo option {
   font-size: 0.84rem;
 }
 
+/* ===== Pagina de cuenta ===== */
+.pagina-cuenta {
+  max-width: 980px;
+}
+
+.perfil-cuenta {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.perfil-hero {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(1rem, 3vw, 1.5rem);
+  padding: clamp(1.4rem, 4vw, 2.2rem);
+  border: 1px solid var(--borde);
+  border-radius: 18px;
+  background: linear-gradient(180deg, var(--superficie-alta), #141c26);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    var(--sombra);
+}
+
+.perfil-hero .avatar {
+  flex: none;
+  width: 88px;
+  height: 88px;
+  margin: 0;
+  border-radius: 20px;
+  font-size: 2.2rem;
+}
+
+.perfil-hero__info {
+  min-width: 0;
+}
+
+.perfil-hero__usuario {
+  margin: 0 0 0.2rem;
+  color: var(--acento);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+}
+
+.perfil-hero__nombre {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0;
+  font-size: clamp(1.5rem, 3.5vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+
+.perfil-hero__email {
+  margin: 0.15rem 0 0;
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.perfil-nivel {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 430px;
+  margin-top: 1rem;
+}
+
+.perfil-nivel__nivel {
+  flex: none;
+  color: var(--texto-medio);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.perfil-nivel__nivel strong {
+  color: var(--texto);
+  font-family: var(--display);
+  font-size: 1rem;
+}
+
+.perfil-nivel__pista {
+  flex: 1;
+  height: 8px;
+  overflow: hidden;
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  background: rgba(7, 12, 18, 0.72);
+}
+
+.perfil-nivel__relleno {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--acento-oscuro), var(--acento));
+  box-shadow: 0 0 12px rgba(102, 192, 244, 0.35);
+}
+
+.perfil-nivel__xp {
+  flex: none;
+  color: var(--texto-suave);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.perfil-paneles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  align-items: stretch;
+}
+
+.perfil-panel {
+  padding: 1.25rem 1.35rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: rgba(7, 12, 18, 0.4);
+}
+
+.perfil-panel__titulo {
+  margin: 0 0 0.85rem;
+  color: var(--texto-medio);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
 .perfil-datos {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.85rem 1rem;
-  margin: 1.2rem 0 1.3rem;
-  padding: 0.95rem 1.05rem;
-  border: 1px solid var(--borde);
-  border-radius: var(--radio-sm);
-  background: rgba(7, 12, 18, 0.4);
+  margin: 0;
 }
 
 .perfil-dato {
   margin: 0;
-}
-
-.perfil-dato--ancho {
-  grid-column: 1 / -1;
+  min-width: 0;
 }
 
 .perfil-dato dt {
@@ -1167,18 +1295,62 @@ select.campo option {
   margin: 0.15rem 0 0;
   color: var(--texto);
   font-size: 0.92rem;
+  overflow-wrap: anywhere;
+}
+
+.perfil-generos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.perfil-chip {
+  padding: 0.32rem 0.7rem;
+  border: 1px solid rgba(102, 192, 244, 0.28);
+  border-radius: 6px;
+  background: var(--acento-tenue);
+  color: var(--acento-brillo);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.perfil-vacio {
+  margin: 0;
+  color: var(--texto-tenue);
+  font-size: 0.86rem;
+}
+
+.perfil-bio {
+  max-width: 68ch;
+  margin: 0;
+  color: var(--texto-medio);
+  font-size: 0.92rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.perfil-acciones {
+  margin-top: 0;
 }
 
 .perfil-edicion {
-  margin-top: 1.5rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--borde);
+  padding: 1.25rem 1.35rem;
+  border: 1px solid var(--borde-fuerte);
+  border-radius: var(--radio);
+  background: linear-gradient(180deg, var(--superficie-alta), #141c26);
+  box-shadow: var(--sombra-suave);
 }
 
-.perfil-edicion__titulo {
-  margin: 0 0 1rem;
-  font-size: 1.15rem;
-  letter-spacing: -0.02em;
+.perfil-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0 1rem;
+}
+
+.perfil-edicion textarea.campo {
+  min-height: 96px;
+  resize: vertical;
 }
 
 .tarjeta-legal {
@@ -1656,6 +1828,24 @@ select.campo option {
 
   .perfil-datos {
     grid-template-columns: 1fr;
+  }
+
+  .perfil-paneles {
+    grid-template-columns: 1fr;
+  }
+
+  .perfil-hero {
+    flex-direction: column;
+  }
+
+  .perfil-hero .avatar {
+    width: 72px;
+    height: 72px;
+    font-size: 1.8rem;
+  }
+
+  .perfil-nivel {
+    width: 100%;
   }
 }
 
