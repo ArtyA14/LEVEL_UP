@@ -131,12 +131,18 @@ class CatalogoViewModel {
     }
   }
 
-  comprar(juego) {
-    if (!AuthRepository.usuarioActual()) {
-      window.location.href = "login.html";
+  async comprar(juego) {
+    if (!juego) {
       return;
     }
-    this.mensaje.set("Anadido (simulado): " + juego.titulo);
+    try {
+      const carrito = await import("../M/carrito.model.js");
+      carrito.agregarAlCarrito(juego);
+      this.mensaje.set("Agregado al carrito: " + juego.titulo + ".");
+    } catch (error) {
+      console.error("No se pudo agregar el juego al carrito", error);
+      this.mensaje.set("No se pudo agregar el juego. Revisa el almacenamiento del navegador.");
+    }
   }
 }
 

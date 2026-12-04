@@ -139,16 +139,19 @@ class JuegoViewModel {
     this.verificarWishlist();
   }
 
-  comprar() {
+  async comprar() {
     const juego = this.juego.get();
     if (!juego) {
       return;
     }
-    if (!AuthRepository.usuarioActual()) {
-      window.location.href = "login.html";
-      return;
+    try {
+      const carrito = await import("../M/carrito.model.js");
+      carrito.agregarAlCarrito(juego);
+      this.mensaje.set("Agregado al carrito: " + juego.titulo + ".");
+    } catch (error) {
+      console.error("No se pudo agregar el juego al carrito", error);
+      this.mensaje.set("No se pudo agregar el juego. Revisa el almacenamiento del navegador.");
     }
-    this.mensaje.set("Anadido (simulado): " + juego.titulo);
   }
 
   /* ===== Lista de deseos ===== */
@@ -291,9 +294,15 @@ class JuegoViewModel {
       });
       await this.cargarResenas();
       await this.cargarMiResena();
-      this.mensajeResena.set(eraNueva
+      // XP solo al PUBLICAR reseña nueva (+20); editar no vuelve a dar XP.
+      let xpTexto = "";
+      if (eraNueva) {
+        const otorgado = await Experiencia.otorgar(Experiencia.PUNTOS.resena, "reseña");
+        xpTexto = Experiencia.texto(Experiencia.PUNTOS.resena, !!otorgado);
+      }
+      this.mensajeResena.set((eraNueva
         ? "¡Reseña publicada! Gracias por compartirla."
-        : "Reseña actualizada.");
+        : "Reseña actualizada.") + xpTexto);
     } catch (error) {
       console.error("No se pudo guardar la reseña", error);
       this.mensajeResena.set("No se pudo guardar la reseña. Revisa tu conexión e inténtalo de nuevo.");

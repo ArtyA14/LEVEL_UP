@@ -12,7 +12,13 @@
   <main id="app" class="pagina-cuenta">
     <section class="perfil-cuenta">
       <header class="perfil-hero">
-        <div class="avatar" data-bind="text: inicial" aria-hidden="true"></div>
+        <div class="perfil-avatar">
+          <img class="perfil-avatar__imagen" data-bind="show: tieneFoto, src: fotoUrl" alt="Foto de perfil">
+          <div class="avatar" data-bind="show: sinFoto, text: inicial" aria-hidden="true"></div>
+          <button class="boton boton-suave perfil-avatar__cambiar" type="button" data-bind="click: abrirSelectorFoto">Cambiar foto</button>
+          <input class="perfil-avatar__entrada" id="entradaFotoPerfil" type="file" accept="image/*" aria-label="Seleccionar foto de perfil" tabindex="-1">
+          <p class="perfil-avatar__mensaje" role="status" aria-live="polite" data-bind="text: mensajeFoto"></p>
+        </div>
         <div class="perfil-hero__info">
           <p class="perfil-hero__usuario" data-bind="show: tieneUsuario, text: usuarioTexto"></p>
           <h1 class="perfil-hero__nombre">
@@ -66,6 +72,38 @@
       <section class="perfil-panel">
         <h2 class="perfil-panel__titulo">Sobre ti</h2>
         <p class="perfil-bio" data-bind="text: bioTexto"></p>
+        <button class="boton boton-suave" type="button" data-bind="show: sinEdicionBio, click: abrirEdicionBio">Editar Sobre ti</button>
+
+        <form class="perfil-edicion perfil-edicion--bio" data-bind="show: editandoBio, submit: guardarBio">
+          <label class="campo-grupo">
+            <span>Sobre ti</span>
+            <textarea class="campo" rows="3" maxlength="280" placeholder="Cuéntale a la comunidad qué juegos te gustan…" data-bind="value: bioNueva"></textarea>
+            <span class="campo-ayuda">Máximo 280 caracteres. Aparece en tu perfil.</span>
+          </label>
+          <p class="error" role="status" aria-live="polite" data-bind="text: errorBio"></p>
+          <div class="acciones">
+            <button class="boton boton-primario" type="submit" data-bind="text: textoGuardarBio, disabled: guardandoBio">Guardar</button>
+            <button class="boton boton-suave" type="button" data-bind="click: cancelarEdicionBio">Cancelar</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="perfil-panel">
+        <h2 class="perfil-panel__titulo">Lista de deseos</h2>
+        <button class="boton boton-suave" type="button" data-bind="click: alternarWishlist, text: textoWishlist">Ver lista de deseos</button>
+
+        <div class="perfil-wishlist" data-bind="show: verWishlist">
+          <p class="perfil-vacio" data-bind="show: cargandoWishlist">Cargando tu lista…</p>
+          <p class="perfil-vacio" data-bind="show: sinWishlist">Tu lista de deseos está vacía. Marca juegos con ♥ desde su ficha.</p>
+          <ul class="lista-deseos" data-bind="show: hayWishlist, each: wishlist">
+            <li class="deseo">
+              <img class="deseo__portada" data-bind="src: portada, alt: titulo" alt="">
+              <a class="deseo__titulo" data-bind="href: enlace, text: titulo" href="catalogo.html"></a>
+              <button class="deseo__quitar" type="button" data-bind="click: quitar" aria-label="Quitar de la lista">✕</button>
+            </li>
+          </ul>
+          <p class="error" role="status" aria-live="polite" data-bind="text: errorWishlist"></p>
+        </div>
       </section>
 
       <div class="acciones perfil-acciones">

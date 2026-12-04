@@ -29,11 +29,14 @@ export async function getAllPosts(max = 100) {
 }
 
 // Crear: solo quien tiene sesión (también hay que ponerlo en las Reglas).
-export async function createPost({ authorId, authorName, title, content, type }) {
+// gameId/gameTitle: juego del que habla la publicación (Fase E).
+export async function createPost({ authorId, authorName, title, content, type, gameId, gameTitle }) {
   const ref = await addDoc(postsRef, {
     title: String(title || "").trim(),
     content: String(content || "").trim(),
     type: type || "discussion",
+    gameId: gameId || "",
+    gameTitle: gameTitle || "",
     authorId: authorId || "",
     authorName: authorName || "",
     likesCount: 0,

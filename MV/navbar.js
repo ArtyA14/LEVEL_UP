@@ -20,10 +20,27 @@ class NavBarViewModel {
       return !!usuario && usuario.role === "admin";
     });
 
+    this.totalCarrito = observable(this.contarCarritoLocal());
+    this.hayCarrito = computed(() => this.totalCarrito.get() > 0);
+    this.actualizarCarrito = () => this.totalCarrito.set(this.contarCarritoLocal());
+    window.addEventListener("storage", this.actualizarCarrito);
+    window.addEventListener("level-up-carrito-actualizado", this.actualizarCarrito);
+
     this.claseInicio = computed(() => "nav-link" + (this.paginaActual === "inicio" ? " activo" : ""));
     this.claseCatalogo = computed(() => "nav-link" + (this.paginaActual === "catalogo" ? " activo" : ""));
     this.claseComunidad = computed(() => "nav-link" + (this.paginaActual === "comunidad" ? " activo" : ""));
     this.claseAdmin = computed(() => "nav-link nav-link--admin" + (this.paginaActual === "admin" ? " activo" : ""));
+  }
+
+  contarCarritoLocal() {
+    try {
+      const items = JSON.parse(localStorage.getItem("level_up_carrito") || "[]");
+      return Array.isArray(items)
+        ? items.reduce((total, item) => total + Math.max(0, Number(item.cantidad) || 1), 0)
+        : 0;
+    } catch (error) {
+      return 0;
+    }
   }
 
   async cerrarSesion() {
@@ -48,6 +65,15 @@ function crearPlantillaNavbar() {
         '<a data-bind="show: hayAdmin, class: claseAdmin" href="admin.html">Admin</a>' +
       '</div>' +
       '<div class="nav-cuenta">' +
+        '<a class="nav-carrito" href="carrito.html" aria-label="Abrir carrito de compras">' +
+          '<svg class="nav-carrito__icono" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+            '<path d="M3 4h2l2.2 10.1a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 1.9-1.4L21 8H6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>' +
+            '<circle cx="10" cy="20" r="1.3" fill="currentColor"></circle>' +
+            '<circle cx="18" cy="20" r="1.3" fill="currentColor"></circle>' +
+          '</svg>' +
+          '<span>Carrito</span>' +
+          '<span class="nav-carrito__contador" data-bind="show: hayCarrito, text: totalCarrito"></span>' +
+        '</a>' +
         '<div class="nav-grupo" data-bind="show: sinSesion">' +
           '<a class="boton boton-suave" href="login.html">Iniciar sesion</a>' +
           '<a class="boton boton-primario" href="registro.html">Crear cuenta</a>' +

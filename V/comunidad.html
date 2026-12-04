@@ -39,6 +39,14 @@
         </select>
       </div>
 
+      <div class="campo-grupo">
+        <span>Juego del que hablarás</span>
+        <select class="campo" data-bind="each: juegosDisponibles, value: juegoSeleccionado" aria-label="Juego del que hablarás">
+          <option data-bind="text: etiqueta, value: valor"></option>
+        </select>
+        <span class="campo-ayuda">Solo juegos disponibles en la tienda.</span>
+      </div>
+
       <label class="campo-grupo">
         <span>Publicación</span>
         <textarea class="campo" rows="4" maxlength="2000" placeholder="Escribe aquí…" data-bind="value: contenido"></textarea>
@@ -69,6 +77,7 @@
           </div>
 
           <h3 class="post-titulo" data-bind="text: title"></h3>
+          <a class="post-juego" data-bind="show: hayJuego, href: juegoEnlace, text: juegoTitulo" href="catalogo.html"></a>
           <p class="post-contenido" data-bind="text: content"></p>
           <p class="post-autor">Por <span data-bind="text: authorName"></span></p>
 
@@ -119,6 +128,7 @@
   <script src="../MV/motor.js"></script>
   <script src="../MV/navbar.js"></script>
   <script src="../MV/auth-bridge.js"></script>
+  <script src="../MV/experiencia.js"></script>
   <script src="../MV/comunidad.js"></script>
   <script src="../MV/app.js"></script>
 </body>

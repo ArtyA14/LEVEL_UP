@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LEVEL_UP — Pago simulado</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body data-page="checkout">
+  <header id="navbar"></header>
+
+  <main id="app" class="pagina-checkout">
+    <header class="checkout-encabezado">
+      <div>
+        <p class="checkout-ceja">Último paso</p>
+        <h1 class="titulo-pagina">Formulario de compra</h1>
+        <p class="subtitulo-pagina">Elige un método y completa los campos para terminar la simulación.</p>
+      </div>
+      <a class="boton boton-suave" href="carrito.html">Volver al carrito</a>
+    </header>
+
+    <p class="vacio" data-bind="show: cargando">Preparando el formulario…</p>
+    <p class="error" role="alert" data-bind="show: error, text: error"></p>
+
+    <section class="checkout-contenido" data-bind="show: puedeMostrarFormulario">
+      <form class="checkout-formulario" data-bind="submit: finalizarCompra" novalidate>
+        <label class="campo-grupo checkout-seleccion-metodo">
+          <span>¿Cómo quieres pagar?</span>
+          <select class="campo" name="metodoPago" data-bind="value: tipoPago" aria-label="Método de pago">
+            <option value="">Selecciona crédito o débito</option>
+            <option value="credito">Tarjeta de crédito</option>
+            <option value="debito">Tarjeta de débito</option>
+          </select>
+        </label>
+
+        <section class="checkout-datos" data-bind="show: hayMetodo" aria-labelledby="checkout-datos-titulo">
+          <div class="checkout-datos__cabecera">
+            <div>
+              <p class="checkout-ceja">Datos de prueba</p>
+              <h2 id="checkout-datos-titulo" data-bind="text: nombrePago"></h2>
+            </div>
+            <span class="checkout-sello">SIMULACIÓN</span>
+          </div>
+          <p class="checkout-aviso">No ingreses datos reales. Este formulario es demostrativo: no se procesa ni se guarda ningún dato de tarjeta.</p>
+
+          <div class="checkout-campos">
+            <label class="campo-grupo checkout-campo--ancho">
+              <span>Nombre del titular</span>
+              <input class="campo" type="text" autocomplete="off" maxlength="80" placeholder="Ej. Alex Jugador" required data-bind="value: titular">
+            </label>
+            <label class="campo-grupo checkout-campo--ancho">
+              <span>Número de tarjeta de prueba</span>
+              <input class="campo" type="text" inputmode="numeric" autocomplete="off" maxlength="23" placeholder="1234 5678 9012 3456" required data-bind="value: numeroTarjeta">
+            </label>
+            <label class="campo-grupo">
+              <span>Vencimiento</span>
+              <input class="campo" type="month" autocomplete="off" required data-bind="value: vencimiento">
+            </label>
+            <label class="campo-grupo">
+              <span>CVV de prueba</span>
+              <input class="campo" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="123" required data-bind="value: cvv">
+            </label>
+          </div>
+        </section>
+        <p class="checkout-validacion" role="status" aria-live="polite" data-bind="show: mostrarAyudaValidacion, text: textoValidacion"></p>
+
+        <aside class="checkout-resumen" aria-label="Resumen del pedido">
+          <h2>Resumen del pedido</h2>
+          <p><span>Juegos</span><strong data-bind="text: totalUnidades"></strong></p>
+          <p class="checkout-resumen__total"><span>Total simulado</span><strong data-bind="text: totalTexto"></strong></p>
+        </aside>
+
+        <button class="boton boton-primario boton-grande checkout-finalizar" type="submit" data-bind="disabled: noPuedeFinalizar, text: textoFinalizar">Finalizar compra simulada</button>
+        <p class="checkout-pista">El botón se activará cuando elijas un método y completes todos los campos correctamente.</p>
+      </form>
+    </section>
+
+    <section class="checkout-vacio" data-bind="show: sinArticulos">
+      <h2>No hay artículos para pagar</h2>
+      <p>Tu carrito está vacío o la compra ya se completó.</p>
+      <a class="boton boton-primario" href="catalogo.html">Volver al catálogo</a>
+    </section>
+
+    <section class="checkout-confirmacion" data-bind="show: completada" role="status" aria-live="polite">
+      <span class="checkout-confirmacion__marca" aria-hidden="true">✓</span>
+      <p class="checkout-ceja">Simulación terminada</p>
+      <h2>¡Listo!</h2>
+      <p data-bind="text: mensajeFinal"></p>
+      <a class="boton boton-primario" href="catalogo.html">Seguir explorando</a>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <p>© 2026 LEVEL_UP — Proyecto académico de tienda de videojuegos.</p>
+  </footer>
+
+  <script src="../M/modelo.js"></script>
+  <script src="../MV/motor.js"></script>
+  <script src="../MV/navbar.js"></script>
+  <script src="../MV/auth-bridge.js"></script>
+  <script src="../MV/experiencia.js"></script>
+  <script src="../MV/checkout.js"></script>
+  <script src="../MV/app.js"></script>
+</body>
+</html>

@@ -30,6 +30,8 @@ document.addEventListener("DOMContentLoaded", async function () {
     registro: function () { return new RegistroViewModel(); },
     onboarding: function () { return new OnboardingViewModel(); },
     cuenta: function () { return new CuentaViewModel(); },
+    carrito: function () { return new CarritoViewModel(); },
+    checkout: function () { return new CheckoutViewModel(); },
     admin: function () { return new AdminViewModel(); }
   };
 

@@ -51,6 +51,8 @@ class ComunidadViewModel {
     this.titulo = observable("");
     this.contenido = observable("");
     this.tipo = observable("discussion");
+    this.juegoSeleccionado = observable("");   // gameId o "" (Fase E)
+    this.juegosDisponibles = observable([]);  // [{valor, etiqueta}]
     this.enviando = observable(false);
     this.mensajePublicar = observable("");
 
@@ -89,6 +91,32 @@ class ComunidadViewModel {
     ];
 
     this.cargar();
+    this.cargarJuegos();
+  }
+
+  // Juegos de la tienda para el menú desplegable al crear un post.
+  // Intenta Firestore (juegos activos a la venta) y si no responde,
+  // usa el catálogo local para no dejar el select vacío.
+  async cargarJuegos() {
+    const placeholder = [{ valor: "", etiqueta: "Selecciona un juego…" }];
+    try {
+      const juegosMod = await import("../M/games.model.js");
+      const juegos = await juegosMod.getGames({ max: 100 });
+      if (juegos.length === 0) {
+        throw new Error("catálogo vacío");
+      }
+      this.juegosDisponibles.set(placeholder.concat(
+        juegos.map((j) => ({ valor: String(j.id), etiqueta: j.title || "(sin título)" }))
+      ));
+    } catch (error) {
+      console.warn("No se pudo cargar el catálogo de Firestore, se usa el local", error);
+      this.juegosDisponibles.set(placeholder.concat(
+        GameRepository.obtenerTodos().map((j) => ({
+          valor: String(j.id),
+          etiqueta: j.title || j.titulo || "(sin título)"
+        }))
+      ));
+    }
   }
 
   async cargar() {
@@ -131,6 +159,7 @@ class ComunidadViewModel {
     const vm = this;
     const id = post.id;
     const autor = post.authorId || "";
+    const juegoId = post.gameId ? String(post.gameId) : "";
     return {
       id: id,
       title: post.title || "(sin título)",
@@ -143,6 +172,10 @@ class ComunidadViewModel {
       commentsCount: Number(post.commentsCount) || 0,
       meGusta: this.idsLikes.indexOf(id) !== -1,
       esMio: !!usuario && usuario.uid === autor,
+      // Juego del que habla el post (Fase E): chip con enlace al detalle.
+      hayJuego: juegoId.length > 0,
+      juegoTitulo: post.gameTitle || "",
+      juegoEnlace: juegoId ? "juego.html?id=" + encodeURIComponent(juegoId) : "",
       // --- dependen de la vista, se recalculan solos ---
       abierto: computed(() => vm.postAbierto.get() === id),
       claseLike: computed(() => {
@@ -197,9 +230,16 @@ class ComunidadViewModel {
       this.mensajePublicar.set("La publicación debe tener al menos 10 caracteres.");
       return;
     }
+    const juegoId = String(this.juegoSeleccionado.get() || "");
+    if (!juegoId) {
+      this.mensajePublicar.set("Selecciona el juego del que quieres hablar.");
+      return;
+    }
     if (this.enviando.get()) {
       return;
     }
+    const juegoOpcion = this.juegosDisponibles.get()
+      .find((opcion) => opcion.valor === juegoId);
     this.enviando.set(true);
     this.mensajePublicar.set("");
     try {
@@ -209,12 +249,19 @@ class ComunidadViewModel {
         authorName: usuario.displayName || usuario.username || usuario.email || "Usuario",
         title: titulo,
         content: contenido,
-        type: this.tipo.get()
+        type: this.tipo.get(),
+        gameId: juegoId,
+        gameTitle: juegoOpcion ? juegoOpcion.etiqueta : ""
       });
       this.titulo.set("");
       this.contenido.set("");
       this.tipo.set("discussion");
-      this.mensajePublicar.set("¡Publicación creada!");
+      this.juegoSeleccionado.set("");
+      // XP de publicar (+10): no debe impedir ver el post si falla.
+      const otorgado = await Experiencia.otorgar(Experiencia.PUNTOS.post, "post");
+      this.mensajePublicar.set(
+        "¡Publicación creada!" + Experiencia.texto(Experiencia.PUNTOS.post, !!otorgado)
+      );
       await this.cargarPosts();
       if (this.haySesion.get()) {
         await this.cargarLikes();
@@ -358,6 +405,13 @@ class ComunidadViewModel {
       this.nuevoComentario.set("");
       this._actualizarPost(post.id, { commentsCount: post.commentsCount + 1 });
       await this._cargarComentarios(post.id);
+      // XP de comentario (+5): solo aviso, no interrumpe la carga.
+      const otorgado = await Experiencia.otorgar(Experiencia.PUNTOS.comentario, "comentario");
+      if (otorgado) {
+        this.mensajeComentarios.set(
+          "Comentario publicado." + Experiencia.texto(Experiencia.PUNTOS.comentario, true)
+        );
+      }
     } catch (error) {
       console.error("No se pudo enviar el comentario", error);
       this.mensajeComentarios.set("No se pudo enviar el comentario.");
