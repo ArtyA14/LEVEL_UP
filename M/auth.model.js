@@ -52,7 +52,13 @@ function instalarObservador() {
       return;
     }
     try {
-      sesionCache = await cargarPerfil(user);
+      const perfil = await cargarPerfil(user);
+      if (perfil && perfil.isActive === false) {
+        await signOut(auth);
+        sesionCache = null;
+        return;
+      }
+      sesionCache = perfil;
     } catch (error) {
       console.error("No se pudo cargar el perfil del usuario", error);
       sesionCache = null;
@@ -220,6 +226,11 @@ export async function iniciarSesion(email, password) {
   try {
     cred = await signInWithEmailAndPassword(auth, email, password);
     const perfil = await cargarPerfil(cred.user);
+    if (perfil && perfil.isActive === false) {
+      await signOut(auth);
+      sesionCache = null;
+      throw new Error("Tu cuenta está desactivada. Contacta al administrador.");
+    }
     sesionCache = perfil;
     sesionLista = true;
     return perfil;
@@ -292,6 +303,12 @@ export function esperarSesion() {
       }
       try {
         const perfil = await cargarPerfil(user);
+        if (perfil && perfil.isActive === false) {
+          await signOut(auth);
+          sesionCache = null;
+          resolve(null);
+          return;
+        }
         sesionCache = perfil;
         resolve(perfil);
       } catch (error) {
@@ -313,6 +330,10 @@ export function observarSesion(callback) {
     if (user && !registroEnCurso) {
       try {
         perfil = await cargarPerfil(user);
+        if (perfil && perfil.isActive === false) {
+          await signOut(auth);
+          perfil = null;
+        }
       } catch (error) {
         console.error("No se pudo cargar el perfil del usuario", error);
       }

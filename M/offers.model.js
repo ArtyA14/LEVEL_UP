@@ -11,35 +11,49 @@ import {
 
 const offersRef = collection(db, "offers");
 
-// Leer: ofertas activas. El filtro de fechas se hace en JS (no en la
-// consulta) para no necesitar un índice compuesto en Firestore.
+function aFecha(valor) {
+  if (!valor) return null;
+  if (typeof valor.toDate === "function") return valor.toDate();
+  if (valor instanceof Date) return valor;
+  const fecha = new Date(valor);
+  return isNaN(fecha.getTime()) ? null : fecha;
+}
+
+// Una oferta está vigente si ya comenzó y todavía no termina.
+// Las fechas pueden venir como Timestamp de Firestore o como Date.
+function ofertaVigente(oferta, ahora = new Date()) {
+  const inicio = aFecha(oferta.startDate);
+  const fin = aFecha(oferta.endDate);
+  if (inicio && inicio > ahora) return false;
+  if (fin && fin < ahora) return false;
+  return true;
+}
+
+// Leer: ofertas activas y vigentes. El filtro de fechas se hace en JS
+// (no en la consulta) para no necesitar un índice compuesto en Firestore.
 export async function getActiveOffers(max = 20) {
   const q = query(offersRef, where("isActive", "==", true), limit(max));
   const snap = await getDocs(q);
-  const now = new Date();
   return snap.docs
     .map(d => ({ id: d.id, ...d.data() }))
-    .filter(o => {
-      const end = o.endDate?.toDate?.();
-      return !end || end >= now;
-    })
+    .filter(o => ofertaVigente(o))
     .sort((a, b) => (b.discountPercent ?? 0) - (a.discountPercent ?? 0));
 }
 
-// Leer: la oferta activa de un juego, si tiene una
+// Leer: la mejor oferta vigente de un juego, si tiene alguna.
+// Se revisan todas las ofertas activas del juego porque puede haber
+// varias y la primera no necesariamente es la vigente o la mejor.
 export async function getOfferForGame(gameId) {
   const q = query(
     offersRef,
     where("gameId", "==", gameId),
-    where("isActive", "==", true),
-    limit(1)
+    where("isActive", "==", true)
   );
   const snap = await getDocs(q);
-  if (snap.empty) return null;
-  const offer = { id: snap.docs[0].id, ...snap.docs[0].data() };
-  const end = offer.endDate?.toDate?.();
-  if (end && end < new Date()) return null;
-  return offer;
+  return snap.docs
+    .map(d => ({ id: d.id, ...d.data() }))
+    .filter(o => ofertaVigente(o))
+    .sort((a, b) => (b.discountPercent ?? 0) - (a.discountPercent ?? 0))[0] || null;
 }
 
 export async function getAllOffers() {

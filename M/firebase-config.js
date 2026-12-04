@@ -1,8 +1,8 @@
-// M/firebase-config.js — TEMPORAL (Level Up Temp)
-// Proyecto temporal: level-up-temp-d5f8b, cuenta jumilinsecto@gmail.com
-// Para usarlo: guarda tu firebase-config.js viejo y reemplázalo por este
-// archivo renombrado a firebase-config.js. Cuando se resuelva la apelación,
-// vuelve al config de level-up-41f05.
+// M/firebase-config.js — Configuración de Firebase del proyecto LEVEL_UP.
+// Proyecto: LEVEL-UP (level-up-41f05).
+//
+// La apiKey de Firebase Web es pública por diseño. La seguridad real depende
+// de Firebase Auth y de las reglas de Firestore configuradas en la consola.
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";

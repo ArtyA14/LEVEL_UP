@@ -112,8 +112,9 @@ class CuentaViewModel {
     this.nombre = nombre;
     this.email = usuario.email || "";
     this.inicial = (nombre || "?").charAt(0).toUpperCase();
-    this.totalJuegos = GameRepository.obtenerTodos().length;
+    this.totalJuegos = observable(GameRepository.obtenerTodos().length);
     this.esAdmin = usuario.role === "admin";
+    this.cargarTotalJuegos();
 
     this.username = usuario.username || "";
     this.usuarioTexto = this.username ? "@" + this.username : "";
@@ -197,6 +198,20 @@ class CuentaViewModel {
     const entradaFoto = document.getElementById("entradaFotoPerfil");
     if (entradaFoto) {
       entradaFoto.addEventListener("change", (evento) => this.guardarFoto(evento));
+    }
+  }
+
+  // El catálogo local es solo respaldo; el número real de la tienda vive
+  // en Firestore. Si la consulta falla, se conserva el conteo local.
+  async cargarTotalJuegos() {
+    try {
+      const juegos = await import("../M/games.model.js");
+      const lista = await juegos.getGames({ max: 100 });
+      if (lista.length > 0) {
+        this.totalJuegos.set(lista.length);
+      }
+    } catch (error) {
+      console.warn("No se pudo contar el catálogo de Firestore", error);
     }
   }
 

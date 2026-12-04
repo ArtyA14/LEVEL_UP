@@ -18,9 +18,16 @@ Es una tienda en linea de videojuegos hecha con **HTML, CSS y JavaScript puro**
   descuento. El destacado del catalogo es el juego con mayor descuento.
 - **Iniciar sesion / Crear cuenta**: registro de usuarios con
   **Firebase Auth** (correo y contrasena), ya no simulado.
-- **Mi cuenta**: perfil del usuario con sesion iniciada.
+- **Mi cuenta**: perfil del usuario, nivel/XP, bio, generos favoritos,
+  lista de deseos y foto de perfil local.
+- **Carrito local**: se guarda en el navegador, con cantidades y contador
+  en la barra de navegacion.
+- **Checkout simulado**: formulario de tarjeta de credito/debito, sin
+  cobros reales ni datos de tarjeta guardados.
+- **Comunidad**: publicaciones, comentarios y "me gusta".
+- **Resenas**: una resena por usuario y juego, con calificacion de 1 a 5.
 - **Admin**: panel para el administrador, donde crea, edita y desactiva
-  juegos, y crea y desactiva ofertas.
+  juegos y ofertas, gestiona usuarios y modera publicaciones.
 
 El backend es **Firebase**: Authentication para los usuarios y
 **Cloud Firestore** para los datos. Los juegos ya no se guardan solo en el
@@ -28,10 +35,9 @@ codigo: viven en Firestore y la app los lee de ahi. El catalogo local
 (`JUEGOS_SEMILLA` en `M/modelo.js`) queda solo como respaldo, por si
 Firestore tarda o falla.
 
-Proyecto de Firebase en uso: **LEVEL-UP**, ID `level-up-41f05`
-(cuenta del equipo). Hay un proyecto temporal de respaldo,
-**Level Up Temp**, ID `level-up-temp-d5f8b`, con los mismos datos,
-que se uso mientras la cuenta original estuvo suspendida.
+Proyecto de Firebase en uso: **LEVEL-UP**, ID `level-up-41f05`.
+La configuracion vive en `M/firebase-config.js`; si cambias de proyecto,
+actualiza ese archivo y vuelve a probar el login y el catalogo.
 
 ---
 
@@ -67,57 +73,85 @@ y si cambias el diseno, no rompes la logica (`MV/`).
 ```
 LEVEL_UP/
 ├── DOCUMENTACION.md   <- este archivo
-├── firestore.rules    <- reglas de seguridad de Firestore
 ├── V/                 <- View: lo visual
 │   ├── index.html
 │   ├── catalogo.html
+│   ├── juego.html
+│   ├── carrito.html
+│   ├── checkout.html
+│   ├── comunidad.html
 │   ├── login.html
 │   ├── registro.html
+│   ├── onboarding.html
 │   ├── cuenta.html
 │   ├── admin.html     <- panel del administrador
+│   ├── terminos.html / privacidad.html
 │   ├── estilos.css
 │   └── assets/        <- imagenes locales
 ├── MV/                <- ViewModel: la logica de pantalla + el motor
 │   ├── motor.js
 │   ├── navbar.js
+│   ├── app.js
 │   ├── inicio.js
 │   ├── catalogo.js
-│   ├── auth.js
+│   ├── juego.js
+│   ├── carrito.js
+│   ├── checkout.js
+│   ├── comunidad.js
+│   ├── mapeo-juegos.js
+│   ├── experiencia.js
+│   ├── auth-bridge.js
 │   ├── login.js
 │   ├── registro.js
-│   ├── auth-bridge.js
-│   ├── admin.js
+│   ├── onboarding.js
 │   ├── cuenta.js
-│   └── app.js
+│   └── admin.js
 └── M/                 <- Model: los datos
     ├── modelo.js          <- catalogo local (respaldo) y repositorios
     ├── firebase-config.js <- conexion a Firebase (proyecto en uso)
+    ├── auth.model.js      <- Firebase Auth
+    ├── users.model.js     <- perfiles, XP y lista de deseos
     ├── games.model.js     <- juegos en Firestore
     ├── offers.model.js    <- ofertas en Firestore
-    ├── users.model.js     <- perfiles de usuario en Firestore
-    └── auth.model.js      <- registro e inicio de sesion con Firebase Auth
+    ├── reviews.model.js   <- resenas en Firestore
+    ├── posts.model.js     <- comunidad en Firestore
+    ├── stats.model.js     <- metricas del panel admin
+    └── carrito.model.js   <- carrito local (localStorage)
 ```
+
+> Las reglas de seguridad de Firestore **no** se incluyen en este
+> repositorio: se configuran en Firebase Console. No uses reglas de prueba
+> (`allow read, write: if true`) en producción.
 
 ### Que hace cada archivo
 
 | Archivo | Capa | Que contiene |
 |---------|------|--------------|
-| `M/modelo.js` | Model | La lista local de juegos (`JUEGOS_SEMILLA`, 13 juegos), usada como respaldo si Firestore no responde. |
+| `M/modelo.js` | Model | La lista local de juegos (`JUEGOS_SEMILLA`, 13 juegos), usada como respaldo si Firestore no responde, y el `AuthRepository` local legado. |
 | `M/firebase-config.js` | Model | La configuracion de Firebase del proyecto en uso. De ahi salen `db` y `auth`. |
-| `M/games.model.js` | Model | Juegos en Firestore: `getGames`, `getGameById`, `createGame`, `updateGame`, `deleteGame` (logico) y `getAllGames` (para el admin). |
-| `M/offers.model.js` | Model | Ofertas en Firestore: `getActiveOffers`, `createOffer`, `deactivateOffer`, `getEffectivePrice`. |
-| `M/users.model.js` | Model | Perfiles en Firestore: `createUserProfile`, `getUserById`, biblioteca y wishlist. |
-| `M/auth.model.js` | Model | Registro, inicio y cierre de sesion con Firebase Auth, y `esAdmin`. |
-| `firestore.rules` | Seguridad | Quien puede leer y escribir cada coleccion (ver seccion 9). |
+| `M/games.model.js` | Model | Juegos en Firestore: `getGames`, `getGameById`, `createGame`, `updateGame`, `deleteGame` (logico), `reactivarGame` y `getAllGamesAdmin`. |
+| `M/offers.model.js` | Model | Ofertas en Firestore: `getActiveOffers`, `getOfferForGame`, `createOffer`, `updateOffer`, `deactivateOffer`, `reactivarOffer` y `getEffectivePrice`. |
+| `M/users.model.js` | Model | Perfiles en Firestore: `createUserProfile`, `getUserById`, `updateUserProfile`, `sumarXp` y lista de deseos. |
+| `M/auth.model.js` | Model | Registro, inicio, cierre y recuperacion de contrasena con Firebase Auth, y `esAdmin`. |
+| `M/reviews.model.js` | Model | Resenas en `games/{gameId}/reviews/{uid}`. |
+| `M/posts.model.js` | Model | Publicaciones, comentarios y likes de la comunidad. |
+| `M/stats.model.js` | Model | Lectura de `stats/global` y `stats/daily-*` para el dashboard. |
+| `M/carrito.model.js` | Model | Carrito local en `localStorage` (agregar, cantidades, quitar, vaciar, totales). |
 | `MV/motor.js` | ViewModel | El motor MVVM: `observable`, `computed`, `efecto` y el lector de `data-bind`. |
 | `MV/navbar.js` | ViewModel | La barra de navegacion, compartida por todas las paginas. |
-| `MV/inicio.js` | ViewModel | Logica de la pagina de Inicio (los juegos destacados, desde Firestore). |
+| `MV/inicio.js` | ViewModel | Logica de la pagina de Inicio (destacados desde Firestore). |
 | `MV/catalogo.js` | ViewModel | Buscador y filtros del catalogo (desde Firestore, con ofertas). |
-| `MV/auth.js` | ViewModel | Iniciar sesion y crear cuenta (mismo archivo para las dos). |
+| `MV/juego.js` | ViewModel | Detalle del juego, resenas y lista de deseos. |
+| `MV/carrito.js` | ViewModel | Pagina del carrito local. |
+| `MV/checkout.js` | ViewModel | Formulario de pago simulado y validacion. |
+| `MV/comunidad.js` | ViewModel | Feed, publicaciones, comentarios y likes. |
+| `MV/mapeo-juegos.js` | ViewModel | Traduce los campos de Firestore al modelo en espanol de las vistas. |
+| `MV/experiencia.js` | ViewModel | Helper de XP y niveles. |
 | `MV/login.js` / `MV/registro.js` | ViewModel | ViewModels de login y registro conectados a Firebase Auth. |
-| `MV/auth-bridge.js` | ViewModel | Reemplaza `AuthRepository` por la version de Firebase, para que el guard del catalogo no bote al login. |
-| `MV/admin.js` | ViewModel | Logica del panel admin: crear/editar juegos y ofertas. Solo si el usuario es admin. |
-| `MV/cuenta.js` | ViewModel | Perfil del usuario. |
+| `MV/onboarding.js` | ViewModel | Seleccion inicial de generos favoritos. |
+| `MV/auth-bridge.js` | ViewModel | Reemplaza `AuthRepository` por la version de Firebase, para que los guards de sesion funcionen. |
+| `MV/admin.js` | ViewModel | Logica del panel admin: juegos, ofertas, usuarios, posts y dashboard. Solo si el usuario es admin. |
+| `MV/cuenta.js` | ViewModel | Perfil del usuario, foto local, bio y lista de deseos. |
 | `MV/app.js` | ViewModel | Arranque: inyecta la barra y conecta cada pagina con su ViewModel. |
 | `V/*.html` | View | El HTML de cada pantalla. |
 | `V/estilos.css` | View | Todos los estilos. |
@@ -178,7 +212,7 @@ lo reemplazan con los juegos de Firestore:
 1. `MV/inicio.js` y `MV/catalogo.js` importan `M/games.model.js` y
    `M/offers.model.js`.
 2. `getGames()` trae los juegos activos y `getActiveOffers()` las ofertas
-   vigentes (hasta el 30 de noviembre de 2026).
+   activas cuya fecha de inicio ya paso y cuya fecha de fin no ha vencido.
 3. Cada juego se mapea a los campos en espanol que usa la vista:
    `title` pasa a `titulo`, `coverUrl` a `imagen`, `platforms[]` a
    `plataforma` (todas las plataformas, separadas por coma) y
@@ -221,7 +255,7 @@ Si aun asi quieres agregar un juego al catalogo local de respaldo, abre
   plataforma: "PC",
   genero: "RPG",
   precio: 999.00,
-  imagen: portada("tu-juego-nuevo.svg"),
+  imagen: "assets/tu-juego-nuevo.png",
   descripcion: "Una descripcion corta del juego."
 }
 ```
@@ -230,7 +264,8 @@ Si aun asi quieres agregar un juego al catalogo local de respaldo, abre
 - El `id` nunca debe repetirse.
 - `precio` es un numero **en pesos mexicanos (MXN)**, sin el signo `$` ni la
   palabra MXN: el sistema los agrega. Ejemplo: `1399.00` se ve `$1,399.00 MXN`.
-- `imagen` usa el helper `portada("archivo.svg")` (ver la seccion 7).
+- `imagen` usa una ruta local como `"assets/archivo.png"` o una URL completa
+  (ver la seccion 7).
 - `plataforma` y `genero` son texto libre. Si escribes uno nuevo, el filtro
   lo agrega automaticamente.
 
@@ -274,10 +309,11 @@ redireccion: esos no cargan como portada.
 2. En `M/modelo.js` escribe la ruta asi:
 
 ```js
-imagen: "../assets/mi-juego.png"
+imagen: "assets/mi-juego.png"
 ```
 
-El `../` es necesario porque el HTML se abre desde la carpeta `V`.
+La ruta empieza en `assets/` porque las paginas HTML se abren desde la
+carpeta `V`; no lleva `../`.
 
 **Respaldo automatico:** si la imagen no carga, el motor pone
 una imagen de respaldo (`imagenRespaldo`, generada con `placehold.co`), asi
@@ -301,7 +337,9 @@ plataforma: "Steam Deck",
 genero: "Terror"
 ```
 
-Los menus de filtros del catalogo se llenan solos con los valores que existan.
+El filtro de generos se llena solo con los valores que existan en los
+juegos. El de plataformas usa la lista fija de `MV/catalogo.js`; si
+agregas una plataforma nueva, agregala tambien ahi.
 En Firestore, `platforms` es una lista (por ejemplo
 `["PC", "Xbox Series X/S", "Playstation 5"]`), no un solo texto.
 
@@ -341,6 +379,8 @@ con correo y contrasena.
   documento `users/{uid}` ya existe, no se toca, asi el `role: "admin"`
   se mantiene.
 - La sesion persiste al recargar la pagina.
+- Si el perfil tiene `isActive: false`, el login se rechaza y la sesion
+  se cierra: asi funciona el boton "Banear" del panel admin.
 - Los usuarios viejos que existian solo en `localStorage` no se migraron:
   tienen que registrarse de nuevo.
 
@@ -353,10 +393,12 @@ con correo y contrasena.
 | `games/{gameId}/reviews/{uid}` | Una resena por usuario por juego (el ID del documento es el UID). |
 | `posts/{postId}` | Publicaciones de la comunidad, con subcolecciones `comments` y `likes/{uid}`. |
 | `offers/{offerId}` | Ofertas: gameId, oldPrice, newPrice, discountPercent, startDate, endDate, isActive. |
-| `purchases/{purchaseId}` | Compras: userId, gameId, pricePaid, offerId, status. |
-| `stats/global` y `stats/daily-YYYY-MM-DD` | Contadores para metricas (juegos, compras, ingresos, resenas, posts). |
+| `stats/global` y `stats/daily-YYYY-MM-DD` | Contadores para metricas (juegos, compras, ingresos, resenas, posts). El panel solo los lee: el proyecto no los actualiza automaticamente. |
 
-### Reglas de seguridad (`firestore.rules`)
+> La compra simulada **no** crea documentos en Firestore. El carrito vive
+> solo en `localStorage` y los datos de tarjeta nunca se guardan.
+
+### Reglas de seguridad (en Firebase Console)
 
 - Los juegos y las ofertas los puede leer cualquiera, pero **solo el admin**
   los puede crear, editar o borrar.
@@ -378,10 +420,12 @@ con correo y contrasena.
    `observable("valor")`.
 3. Si un valor se calcula a partir de otros, usa `computed(() => ...)`.
 4. Las acciones (lo que pasa al hacer clic) son **metodos** del ViewModel.
-5. Para datos del catalogo o de usuarios, usa `GameRepository` y
-   `AuthRepository` de `M/modelo.js`, o los modelos de Firestore
-   (`M/games.model.js`, `M/offers.model.js`, `M/users.model.js`,
-   `M/auth.model.js`). No inventes otro almacenamiento.
+5. Para datos del catalogo, usuarios o comunidad, usa los modelos de
+   Firestore (`M/games.model.js`, `M/offers.model.js`, `M/users.model.js`,
+   `M/auth.model.js`, `M/reviews.model.js`, `M/posts.model.js`) y
+   `M/carrito.model.js` para el carrito local. `GameRepository` y el
+   `AuthRepository` de `M/modelo.js` son respaldo legado: no agregues
+   logica nueva ahi.
 6. No reemplaces los archivos del proyecto por un starter nuevo: adapta
    los cambios a la estructura que ya existe (`M/`, `V/`, `MV/` en
    mayusculas, que es como los lee Live Server).
@@ -396,7 +440,9 @@ con correo y contrasena.
 2. Entra a `http://127.0.0.1:5500/V/index.html`.
 3. Navega entre las paginas con la barra de arriba.
 4. Registrate, filtra el catalogo, cierra sesion y vuelve a entrar.
-5. Para probar el admin: inicia sesion con la cuenta admin, abre
+5. Agrega juegos al carrito, cambia cantidades y completa el checkout
+   simulado (no se cobra ni se guardan datos de tarjeta).
+6. Para probar el admin: inicia sesion con la cuenta admin, abre
    `V/admin.html`, crea un juego de prueba y revisa que aparezca en el
    catalogo y en Firestore.
 

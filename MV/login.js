@@ -87,6 +87,11 @@ class LoginViewModel {
   }
 
   enviar() {
+    // Si el usuario está en modo recuperación y presiona Enter, se envía
+    // el correo de recuperación en lugar de intentar iniciar sesión.
+    if (this.modoRecuperar.get()) {
+      return this.enviarRecuperacion();
+    }
     return this.iniciarSesion();
   }
 

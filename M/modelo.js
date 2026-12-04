@@ -8,8 +8,9 @@
   const CLAVE_SESION = "levelup.sesion";
 
   /* ===== PORTADAS =====
-     Las imagenes NO se guardan en el proyecto: se cargan por URL desde un
-     repositorio de GitHub publicado con el CDN de jsDelivr.
+     El catálogo local usa las imágenes de V/assets y las referencia como
+     "assets/archivo.png" (la ruta se resuelve desde las páginas de V/).
+     BASE_IMAGENES queda para portadas externas servidas por URL.
      Formato de la URL:  https://cdn.jsdelivr.net/gh/USUARIO/REPO@RAMA/CARPETA/archivo
      Si cambias de repositorio, solo edita BASE_IMAGENES. */
   const BASE_IMAGENES = "https://cdn.jsdelivr.net/gh/ArtyA14/level-up-imagenes@main/portadas/";
@@ -27,7 +28,8 @@
      Agrega, quita o edita juegos en esta lista.
      Campos: id, titulo, plataforma, genero, precio, imagen, descripcion.
      - precio: numero en pesos mexicanos (MXN).
-     - imagen: nombre del archivo dentro de BASE_IMAGENES (ej. "elden-ring.svg"). */
+     - imagen: ruta local dentro de V/ (ej. "assets/the-witcher-3.png")
+       o una URL completa. */
   const JUEGOS_SEMILLA = [
     {
       id: 1,

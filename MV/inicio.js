@@ -39,7 +39,12 @@ class InicioViewModel {
       // La ruta se resuelve desde V/index.html, por eso es ../M/...
       const juegosMod = await import("../M/games.model.js");
       const ofertasMod = await import("../M/offers.model.js");
-      const juegos = await juegosMod.getGames({ max: 4 });
+      // Primero los marcados como destacados en el admin; si no hay,
+      // se muestran los mejor calificados para no dejar el inicio vacío.
+      let juegos = await juegosMod.getGames({ onlyFeatured: true, max: 4 });
+      if (!juegos || juegos.length === 0) {
+        juegos = await juegosMod.getGames({ max: 4 });
+      }
       if (!juegos || juegos.length === 0) {
         return; // se quedan los locales
       }

@@ -10,8 +10,25 @@ function formatoCheckout(valor) {
   }).format(Number(valor) || 0);
 }
 
+function validarVencimientoTarjeta(valor) {
+  const match = /^(\d{4})-(\d{2})$/.exec(String(valor || ""));
+  if (!match) return false;
+  const anio = Number(match[1]);
+  const mes = Number(match[2]);
+  const hoy = new Date();
+  return mes >= 1 && mes <= 12 &&
+    (anio > hoy.getFullYear() || (anio === hoy.getFullYear() && mes >= hoy.getMonth() + 1));
+}
+
 class CheckoutViewModel {
   constructor() {
+    // app.js espera a que Firebase restaure la sesión antes de crear el VM,
+    // así que aquí usuarioActual() ya es confiable.
+    if (typeof AuthRepository === "undefined" || !AuthRepository.usuarioActual()) {
+      window.location.href = "login.html";
+      return;
+    }
+
     this.cargando = observable(true);
     this.articulos = observable([]);
     this.tipoPago = observable("");
@@ -37,20 +54,28 @@ class CheckoutViewModel {
     this.nombrePago = computed(() => this.tipoPago.get() === "credito"
       ? "Tarjeta de crédito" : "Tarjeta de débito");
     this.formularioValido = computed(() => {
-      const nombreValido = String(this.titular.get() || "").trim().length > 0;
+      const nombreValido = String(this.titular.get() || "").trim().length >= 3;
       const digitosTarjeta = String(this.numeroTarjeta.get() || "").replace(/\D/g, "");
-      const numeroValido = digitosTarjeta.length > 0;
-      const vencimientoValido = String(this.vencimiento.get() || "").trim().length > 0;
-      const cvv = String(this.cvv.get() || "").trim();
-      const cvvValido = /^\d{1,4}$/.test(cvv);
+      const numeroValido = digitosTarjeta.length >= 13 && digitosTarjeta.length <= 19;
+      const vencimientoValido = validarVencimientoTarjeta(this.vencimiento.get());
+      const cvvValido = /^\d{3,4}$/.test(String(this.cvv.get() || "").trim());
       return this.hayMetodo.get() && nombreValido && numeroValido && vencimientoValido && cvvValido;
     });
     this.textoValidacion = computed(() => {
       if (!this.hayMetodo.get()) return "Selecciona crédito o débito.";
-      if (!String(this.titular.get() || "").trim()) return "Completa el nombre del titular.";
-      if (!String(this.numeroTarjeta.get() || "").replace(/\D/g, "")) return "Escribe el número de tarjeta de prueba.";
-      if (!String(this.vencimiento.get() || "").trim()) return "Selecciona el vencimiento de prueba.";
-      if (!/^\d{1,4}$/.test(String(this.cvv.get() || "").trim())) return "Escribe de 1 a 4 dígitos en el CVV de prueba.";
+      if (String(this.titular.get() || "").trim().length < 3) {
+        return "Escribe el nombre del titular (mínimo 3 caracteres).";
+      }
+      const digitos = String(this.numeroTarjeta.get() || "").replace(/\D/g, "");
+      if (digitos.length < 13 || digitos.length > 19) {
+        return "El número de prueba debe tener entre 13 y 19 dígitos.";
+      }
+      if (!validarVencimientoTarjeta(this.vencimiento.get())) {
+        return "Selecciona un vencimiento vigente.";
+      }
+      if (!/^\d{3,4}$/.test(String(this.cvv.get() || "").trim())) {
+        return "El CVV de prueba debe tener 3 o 4 dígitos.";
+      }
       return "";
     });
     this.mostrarAyudaValidacion = computed(() =>
@@ -99,9 +124,11 @@ class CheckoutViewModel {
       }
 
       // En la simulación no se procesa ni se conserva ningún dato de tarjeta.
-      modelo.vaciarCarrito();
+      // Primero se otorga el XP y solo después se vacía el carrito: si
+      // Firestore falla, el usuario conserva sus artículos para reintentar.
       const puntosXp = unidades * Experiencia.PUNTOS.compra;
       const xp = await Experiencia.otorgar(puntosXp, "compra simulada");
+      modelo.vaciarCarrito();
       this.articulos.set([]);
       this.titular.set("");
       this.numeroTarjeta.set("");
@@ -113,7 +140,7 @@ class CheckoutViewModel {
       this.completada.set(true);
     } catch (error) {
       console.error("No se pudo completar la compra simulada", error);
-      this.error.set("No se pudo completar la simulación. Tu carrito se conserva.");
+      this.error.set("No se pudo completar la simulación. Revisa tu carrito e inténtalo de nuevo.");
     } finally {
       this.procesando.set(false);
     }

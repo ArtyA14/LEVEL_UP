@@ -61,7 +61,7 @@ class CatalogoViewModel {
     try {
       const juegosMod = await import("../M/games.model.js");
       const ofertasMod = await import("../M/offers.model.js");
-      const juegos = await juegosMod.getGames({ max: 20 });
+      const juegos = await juegosMod.getGames({ max: 100 });
       if (!juegos || juegos.length === 0) {
         return; // se quedan los locales
       }
@@ -105,11 +105,13 @@ class CatalogoViewModel {
     const plataforma = this.plataforma.get();
     const genero = this.genero.get();
 
-    return this.todos.get().filter((juego) =>
-      (texto === "" || juego.titulo.toLowerCase().indexOf(texto) !== -1) &&
-      (plataforma === "Todas" || juego.plataforma.indexOf(plataforma) !== -1) &&
-      (genero === "Todos" || juego.genero === genero)
-    );
+    return this.todos.get().filter((juego) => {
+      const titulo = String(juego.titulo || "").toLowerCase();
+      const plataformas = String(juego.plataforma || "");
+      return (texto === "" || titulo.indexOf(texto) !== -1) &&
+        (plataforma === "Todas" || plataformas.indexOf(plataforma) !== -1) &&
+        (genero === "Todos" || juego.genero === genero);
+    });
   }
 
   limpiar() {
