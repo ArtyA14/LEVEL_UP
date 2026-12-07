@@ -26,7 +26,6 @@ class NavBarViewModel {
     window.addEventListener("storage", this.actualizarCarrito);
     window.addEventListener("level-up-carrito-actualizado", this.actualizarCarrito);
 
-    this.claseInicio = computed(() => "nav-link" + (this.paginaActual === "inicio" ? " activo" : ""));
     this.claseCatalogo = computed(() => "nav-link" + (this.paginaActual === "catalogo" ? " activo" : ""));
     this.claseComunidad = computed(() => "nav-link" + (this.paginaActual === "comunidad" ? " activo" : ""));
     this.claseAdmin = computed(() => "nav-link nav-link--admin" + (this.paginaActual === "admin" ? " activo" : ""));
@@ -59,7 +58,6 @@ function crearPlantillaNavbar() {
     '<nav class="nav">' +
       '<a class="nav-marca" href="index.html">LEVEL_UP</a>' +
       '<div class="nav-enlaces">' +
-        '<a data-bind="class: claseInicio" href="index.html">Inicio</a>' +
         '<a data-bind="class: claseCatalogo" href="catalogo.html">Catalogo</a>' +
         '<a data-bind="class: claseComunidad" href="comunidad.html">Comunidad</a>' +
         '<a data-bind="show: hayAdmin, class: claseAdmin" href="admin.html">Admin</a>' +

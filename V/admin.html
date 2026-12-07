@@ -154,12 +154,47 @@
         <p class="admin-vacio" data-bind="show: cargandoJuegos">Cargando juegos...</p>
         <p class="admin-vacio" data-bind="show: sinJuegos">No hay juegos todavía. Crea el primero con el botón de arriba.</p>
 
+        <section class="admin-form keys-panel" data-bind="show: mostrandoPanelKeys">
+          <div class="admin-form__cabecera">
+            <div>
+              <h3>Keys de <span data-bind="text: keysJuegoTitulo"></span></h3>
+              <p class="admin-bloque__nota">Pega una key por línea. El contador muestra solo las keys disponibles.</p>
+            </div>
+            <button class="boton boton-fantasma" type="button" data-bind="click: cerrarPanelKeys">Cerrar</button>
+          </div>
+
+          <label class="campo-grupo campo-grupo--ancho">
+            <span>Nuevas keys</span>
+            <textarea class="campo" rows="4" placeholder="XXXX-XXXX-XXXX&#10;YYYY-YYYY-YYYY" data-bind="value: keysTexto"></textarea>
+          </label>
+
+          <p class="error" data-bind="show: hayErrorKeys, text: errorKeys"></p>
+
+          <div class="acciones">
+            <button class="boton boton-primario" type="button" data-bind="click: agregarKeys, disabled: guardandoKeys, text: textoAgregarKeys"></button>
+            <span class="keys-panel__contador" data-bind="text: resumenKeys"></span>
+          </div>
+
+          <p class="admin-vacio" data-bind="show: cargandoKeys">Cargando keys...</p>
+          <p class="admin-vacio" data-bind="show: sinKeys">Este juego todavía no tiene keys.</p>
+
+          <div class="keys-lista" data-bind="each: filasKeys">
+            <div class="keys-item">
+              <code class="keys-codigo" data-bind="text: codigo"></code>
+              <span data-bind="text: estado, class: claseEstado"></span>
+              <span class="keys-fecha" data-bind="text: fecha"></span>
+              <button class="boton boton-fantasma" type="button" data-bind="click: eliminar">Eliminar</button>
+            </div>
+          </div>
+        </section>
+
         <div class="tabla-admin tabla-admin--juegos">
           <div class="tabla-admin__fila tabla-admin__fila--cabecera">
             <span>Juego</span>
             <span>Géneros</span>
             <span>Precio</span>
             <span>Estado</span>
+            <span>Keys</span>
             <span>Acciones</span>
           </div>
           <div data-bind="each: filasJuegos">
@@ -168,6 +203,10 @@
               <span class="tabla-admin__celda" data-etiqueta="Géneros" data-bind="text: generos"></span>
               <span class="tabla-admin__celda" data-etiqueta="Precio" data-bind="text: precio"></span>
               <span class="tabla-admin__celda" data-etiqueta="Estado"><span data-bind="text: estado, class: claseEstado"></span></span>
+              <span class="tabla-admin__celda tabla-admin__keys" data-etiqueta="Keys">
+                <span class="keys-contador" data-bind="text: keysDisponibles"></span>
+                <button class="boton boton-suave" type="button" data-bind="click: gestionarKeys">Gestionar keys</button>
+              </span>
               <span class="tabla-admin__celda tabla-admin__acciones" data-etiqueta="Acciones">
                 <button class="boton boton-suave" type="button" data-bind="click: editar">Editar</button>
                 <button class="boton boton-fantasma" type="button" data-bind="click: alternar, text: textoAlternar"></button>

@@ -86,6 +86,22 @@
       <p class="checkout-ceja">Simulación terminada</p>
       <h2>¡Listo!</h2>
       <p data-bind="text: mensajeFinal"></p>
+
+      <section class="checkout-keys" data-bind="show: hayClaves" aria-label="Keys de los juegos comprados">
+        <h3>Tus keys</h3>
+        <p class="checkout-keys__nota">Compra simulada: estas keys no se marcan como usadas.</p>
+        <div class="checkout-keys__lista" data-bind="each: clavesCompra">
+          <div class="checkout-key">
+            <p class="checkout-key__titulo" data-bind="text: titulo"></p>
+            <div class="checkout-key__fila" data-bind="show: hayCodigo">
+              <input class="campo checkout-key__campo" type="password" readonly data-bind="value: codigo, type: tipo, aria-label: etiquetaCampo">
+              <button class="boton boton-suave boton-ojo" type="button" data-bind="click: alternar, aria-label: etiquetaBoton, title: etiquetaBoton, html: icono"></button>
+            </div>
+            <p class="checkout-key__aviso" data-bind="show: sinKey">No hay keys disponibles para este juego en este momento.</p>
+          </div>
+        </div>
+      </section>
+
       <a class="boton boton-primario" href="catalogo.html">Seguir explorando</a>
     </section>
   </main>

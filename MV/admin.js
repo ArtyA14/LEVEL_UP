@@ -183,6 +183,34 @@ class AdminViewModel {
     this.juegoDestacado = observable(false);
     this.juegoActivo = observable(true);
 
+    this.mostrandoPanelKeys = observable(false);
+    this.keysJuegoId = observable("");
+    this.keysJuegoTitulo = observable("");
+    this.keysTexto = observable("");
+    this.keysDelJuego = observable([]);
+    this.cargandoKeys = observable(false);
+    this.guardandoKeys = observable(false);
+    this.errorKeys = observable("");
+    this.hayErrorKeys = computed(() => this.errorKeys.get().length > 0);
+    this.textoAgregarKeys = computed(() =>
+      this.guardandoKeys.get() ? "Agregando..." : "Agregar keys"
+    );
+    this.resumenKeys = computed(() => {
+      const total = this.keysDelJuego.get().filter((key) => key.used !== true).length;
+      return total + (total === 1 ? " key disponible" : " keys disponibles");
+    });
+    this.sinKeys = computed(() =>
+      !this.cargandoKeys.get() && this.keysDelJuego.get().length === 0
+    );
+    this.filasKeys = computed(() => this.keysDelJuego.get().map((key) => ({
+      id: key.id,
+      codigo: key.code || "(sin código)",
+      estado: key.used === true ? "Usada" : "Disponible",
+      claseEstado: "keys-estado " + (key.used === true ? "keys-estado--usada" : "keys-estado--disponible"),
+      fecha: formatearFechaAdmin(key.createdAt),
+      eliminar: () => this.eliminarKey(key)
+    })));
+
     this.filasJuegos = computed(() => {
       const vm = this;
       return this.juegosAdmin.get().map((juego) => ({
@@ -194,7 +222,9 @@ class AdminViewModel {
         precio: Number(juego.price) === 0 ? "Gratis" : formatearPrecioAdmin(juego.price),
         estado: juego.isActive === false ? "Inactivo" : "Activo",
         claseEstado: claseEstadoAdmin(juego.isActive !== false),
+        keysDisponibles: String(Number(juego.keysDisponibles) || 0),
         editar: function () { vm.abrirEdicionJuego(juego); },
+        gestionarKeys: function () { vm.abrirPanelKeys(juego); },
         alternar: function () { vm.alternarJuego(juego); },
         textoAlternar: juego.isActive === false ? "Reactivar" : "Desactivar"
       }));
@@ -315,6 +345,9 @@ class AdminViewModel {
     this.pestana.set(id);
     this.mensaje.set("");
     this.error.set("");
+    if (id !== "juegos") {
+      this.cerrarPanelKeys();
+    }
     if (id === "dashboard") {
       this.cargarDashboard();
     } else if (id === "juegos") {
@@ -357,6 +390,17 @@ class AdminViewModel {
     try {
       const games = await import("../M/games.model.js");
       const lista = await games.getAllGamesAdmin();
+      try {
+        const keys = await import("../M/keys.model.js");
+        const conteos = await Promise.all(lista.map((juego) =>
+          keys.getKeysCount(juego.id).catch(() => 0)
+        ));
+        lista.forEach((juego, indice) => {
+          juego.keysDisponibles = conteos[indice];
+        });
+      } catch (errorKeys) {
+        console.warn("No se pudieron contar las keys de los juegos", errorKeys);
+      }
       this.juegosAdmin.set(lista);
     } catch (e) {
       this.error.set(mensajeDeError(e) || "No se pudieron cargar los juegos.");
@@ -554,6 +598,107 @@ class AdminViewModel {
       await this.cargarJuegos();
     } catch (e) {
       this.error.set(mensajeDeError(e) || "No se pudo cambiar el estado del juego.");
+    }
+  }
+
+  async abrirPanelKeys(juego) {
+    this.mostrandoPanelKeys.set(true);
+    this.keysJuegoId.set(juego.id);
+    this.keysJuegoTitulo.set(juego.title || "(sin título)");
+    this.keysTexto.set("");
+    this.errorKeys.set("");
+    this.keysDelJuego.set([]);
+    await this.cargarKeysDelJuego();
+  }
+
+  cerrarPanelKeys() {
+    this.mostrandoPanelKeys.set(false);
+    this.errorKeys.set("");
+    this.keysTexto.set("");
+    this.keysDelJuego.set([]);
+  }
+
+  async cargarKeysDelJuego() {
+    const gameId = this.keysJuegoId.get();
+    if (!gameId) {
+      return;
+    }
+    this.cargandoKeys.set(true);
+    this.errorKeys.set("");
+    try {
+      const keys = await import("../M/keys.model.js");
+      const lista = await keys.getKeys(gameId, { soloDisponibles: false, max: 200 });
+      this.keysDelJuego.set(lista);
+    } catch (e) {
+      this.errorKeys.set(mensajeDeError(e) || "No se pudieron cargar las keys.");
+    } finally {
+      this.cargandoKeys.set(false);
+    }
+  }
+
+  async agregarKeys() {
+    const gameId = this.keysJuegoId.get();
+    if (!gameId) {
+      return;
+    }
+    const codigos = this.keysTexto.get()
+      .split(/\r?\n/)
+      .map((codigo) => codigo.trim())
+      .filter((codigo) => codigo.length > 0);
+    if (!codigos.length) {
+      this.errorKeys.set("Escribe al menos una key.");
+      return;
+    }
+
+    this.guardandoKeys.set(true);
+    this.errorKeys.set("");
+    try {
+      const keys = await import("../M/keys.model.js");
+      const agregadas = await keys.addKeys(gameId, codigos);
+      this.keysTexto.set("");
+      if (agregadas === 0) {
+        this.errorKeys.set("Esas keys ya existían o no eran válidas.");
+      } else {
+        this.avisar(agregadas + (agregadas === 1 ? " key agregada." : " keys agregadas."));
+      }
+      await this.cargarKeysDelJuego();
+      await this.actualizarContadorJuego(gameId);
+    } catch (e) {
+      this.errorKeys.set(mensajeDeError(e) || "No se pudieron agregar las keys.");
+    } finally {
+      this.guardandoKeys.set(false);
+    }
+  }
+
+  async eliminarKey(key) {
+    const gameId = this.keysJuegoId.get();
+    if (!gameId || !key || !key.id) {
+      return;
+    }
+    if (!window.confirm("¿Eliminar la key \"" + (key.code || "") + "\"?")) {
+      return;
+    }
+    try {
+      const keys = await import("../M/keys.model.js");
+      await keys.deleteKey(gameId, key.id);
+      await this.cargarKeysDelJuego();
+      await this.actualizarContadorJuego(gameId);
+      this.avisar("Key eliminada.");
+    } catch (e) {
+      this.errorKeys.set(mensajeDeError(e) || "No se pudo eliminar la key.");
+    }
+  }
+
+  async actualizarContadorJuego(gameId) {
+    try {
+      const keys = await import("../M/keys.model.js");
+      const total = await keys.getKeysCount(gameId);
+      const lista = this.juegosAdmin.get().map((juego) =>
+        juego.id === gameId ? { ...juego, keysDisponibles: total } : juego
+      );
+      this.juegosAdmin.set(lista);
+    } catch (e) {
+      console.warn("No se pudo actualizar el contador de keys", e);
     }
   }
 

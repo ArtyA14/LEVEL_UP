@@ -40,7 +40,9 @@ class CheckoutViewModel {
     this.completada = observable(false);
     this.error = observable("");
     this.mensajeFinal = observable("");
+    this.clavesCompra = observable([]);
 
+    this.hayClaves = computed(() => this.clavesCompra.get().length > 0);
     this.hayArticulos = computed(() => this.articulos.get().length > 0);
     this.sinArticulos = computed(() =>
       !this.cargando.get() && !this.hayArticulos.get() && !this.completada.get());
@@ -128,8 +130,10 @@ class CheckoutViewModel {
       // Firestore falla, el usuario conserva sus artículos para reintentar.
       const puntosXp = unidades * Experiencia.PUNTOS.compra;
       const xp = await Experiencia.otorgar(puntosXp, "compra simulada");
+      const claves = await this.obtenerClavesCompra(articulos);
       modelo.vaciarCarrito();
       this.articulos.set([]);
+      this.clavesCompra.set(claves);
       this.titular.set("");
       this.numeroTarjeta.set("");
       this.vencimiento.set("");
@@ -145,6 +149,59 @@ class CheckoutViewModel {
       this.procesando.set(false);
     }
   }
+
+  // Busca una key disponible por cada unidad comprada. Nunca lanza:
+  // si Firestore falla, la compra ya está completada y solo se avisa.
+  async obtenerClavesCompra(articulos) {
+    let keys = null;
+    try {
+      keys = await import("../M/keys.model.js");
+    } catch (error) {
+      console.warn("No se pudo cargar el modelo de keys", error);
+      return [];
+    }
+
+    const filas = [];
+    for (const item of articulos) {
+      const cantidad = Math.max(1, Math.floor(Number(item.cantidad) || 1));
+      let disponibles = [];
+      try {
+        disponibles = await keys.getKeys(item.gameId, {
+          soloDisponibles: true,
+          max: Math.max(cantidad, 20)
+        });
+      } catch (error) {
+        console.warn("No se pudieron leer las keys del juego " + item.gameId, error);
+      }
+      for (let indice = 0; indice < cantidad; indice++) {
+        const key = disponibles[indice];
+        const sufijo = cantidad > 1 ? " (" + (indice + 1) + "/" + cantidad + ")" : "";
+        filas.push(this.crearFilaClave(item.titulo, sufijo, key ? key.code : ""));
+      }
+    }
+    return filas;
+  }
+
+  crearFilaClave(titulo, sufijo, codigo) {
+    const visible = observable(false);
+    const disponible = !!codigo;
+    return {
+      titulo: String(titulo || "Juego") + sufijo,
+      codigo: disponible ? codigo : "",
+      disponible: disponible,
+      hayCodigo: disponible,
+      sinKey: !disponible,
+      visible: visible,
+      tipo: computed(() => (disponible && visible.get()) ? "text" : "password"),
+      icono: computed(() => visible.get() ? CheckoutViewModel.ICONO_OJO : CheckoutViewModel.ICONO_OJO_TACHADO),
+      etiquetaBoton: computed(() => visible.get() ? "Ocultar key" : "Revelar key"),
+      etiquetaCampo: "Key de " + String(titulo || "Juego"),
+      alternar: () => visible.set(!visible.get())
+    };
+  }
 }
+
+CheckoutViewModel.ICONO_OJO = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.5 12S6 5 12 5s9.5 7 9.5 7S18 19 12 19 2.5 12 2.5 12Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"></circle></svg>';
+CheckoutViewModel.ICONO_OJO_TACHADO = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 3l18 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c5.5 0 9 7 9 7a16.4 16.4 0 0 1-2.2 3.1M6.2 6.2A16.4 16.4 0 0 0 3 12s3.5 7 9 7a10.8 10.8 0 0 0 3.8-.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>';
 
 window.CheckoutViewModel = CheckoutViewModel;

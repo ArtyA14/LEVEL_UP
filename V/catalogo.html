@@ -79,18 +79,14 @@
             </select>
           </label>
 
-          <label class="filtro-grupo">
-            <span class="filtro-etiqueta">Género</span>
-            <select class="campo" data-bind="each: generos, value: genero" aria-label="Filtrar por género">
-              <option data-bind="text: $item, value: $item"></option>
-            </select>
-          </label>
-
           <button class="boton boton-suave boton-limpiar" data-bind="click: limpiar">Limpiar</button>
         </div>
 
-        <div class="filtros-rapidos" data-bind="each: chipsGenero" role="group" aria-label="Filtros rápidos por género">
-          <button class="filtro-chip" type="button" data-bind="text: nombre, class: clase, click: elegirGenero"></button>
+        <div class="filtros-generos">
+          <span class="filtro-etiqueta">Género</span>
+          <div class="filtros-rapidos" data-bind="each: chipsGenero" role="group" aria-label="Filtros rápidos por género">
+            <button class="filtro-chip" type="button" data-bind="text: nombre, class: clase, click: elegirGenero"></button>
+          </div>
         </div>
       </div>
 
