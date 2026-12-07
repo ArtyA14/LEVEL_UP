@@ -338,6 +338,21 @@ main {
   line-height: 0.98;
 }
 
+.hero-titulo--logo {
+  margin: 0 0 1rem;
+  max-width: min(100%, 560px);
+  line-height: 0;
+}
+
+.hero-logo {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  border: 1px solid var(--borde);
+  box-shadow: var(--sombra-suave);
+}
+
 .hero-texto {
   position: relative;
   margin: 0 0 1.7rem;
