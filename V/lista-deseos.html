@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LEVEL_UP — Lista de deseos</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body data-page="deseos">
+  <header id="navbar"></header>
+
+  <main id="app" class="pagina-deseos">
+    <header class="deseos-encabezado">
+      <p class="hero-kicker">Tu colección personal</p>
+      <h1 class="titulo-pagina">Lista de deseos</h1>
+      <p class="subtitulo-pagina">Guarda aquí los juegos que quieres tener y vuelve a ellos cuando quieras.</p>
+    </header>
+
+    <section class="perfil-panel deseos-panel" aria-label="Juegos guardados">
+      <p class="perfil-vacio" data-bind="show: cargandoWishlist">Cargando tu lista…</p>
+      <p class="perfil-vacio" data-bind="show: sinWishlist">Tu lista está vacía. Marca juegos con ♡ desde su ficha para guardarlos aquí.</p>
+      <p class="error" role="alert" aria-live="polite" data-bind="show: hayErrorWishlist, text: errorWishlist"></p>
+      <button class="boton boton-suave" type="button" data-bind="show: hayErrorWishlist, click: cargarWishlist">Intentar de nuevo</button>
+
+      <ul class="lista-deseos" data-bind="show: hayWishlist, each: wishlist">
+        <li class="deseo">
+          <img class="deseo__portada" data-bind="src: portada, alt: titulo" alt="">
+          <a class="deseo__titulo" data-bind="href: enlace, text: titulo" href="catalogo.html"></a>
+          <button class="deseo__quitar" type="button" data-bind="click: quitar" aria-label="Quitar de la lista">✕</button>
+        </li>
+      </ul>
+    </section>
+
+    <div class="acciones deseos-acciones">
+      <a class="boton boton-primario" href="catalogo.html">Explorar catálogo</a>
+      <a class="boton boton-fantasma" href="cuenta.html">Volver a mi cuenta</a>
+    </div>
+  </main>
+
+  <footer class="pie">
+    <p>© 2026 LEVEL_UP — Proyecto académico de tienda de videojuegos.</p>
+  </footer>
+
+  <script src="../M/modelo.js"></script>
+  <script src="../MV/motor.js"></script>
+  <script src="../MV/navbar.js"></script>
+  <script src="../MV/auth-bridge.js"></script>
+  <script src="../MV/deseos.js"></script>
+  <script src="../MV/app.js"></script>
+</body>
+</html>

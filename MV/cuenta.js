@@ -171,16 +171,6 @@ class CuentaViewModel {
     this.textoGuardarBio = computed(() =>
       this.guardandoBio.get() ? "Guardando…" : "Guardar bio");
 
-    // ===== Lista de deseos (Fase E) =====
-    this.verWishlist = observable(false);
-    this.cargandoWishlist = observable(false);
-    this.wishlist = observable([]);
-    this.errorWishlist = observable("");
-    this.hayWishlist = computed(() => this.wishlist.get().length > 0);
-    this.sinWishlist = computed(() =>
-      !this.cargandoWishlist.get() && this.wishlist.get().length === 0);
-    this.textoWishlist = computed(() =>
-      this.verWishlist.get() ? "Ocultar lista de deseos" : "Ver lista de deseos");
     this.chips = computed(() => GENEROS_CUENTA.map((genero) => {
       const vm = this;
       return {
@@ -199,6 +189,7 @@ class CuentaViewModel {
     if (entradaFoto) {
       entradaFoto.addEventListener("change", (evento) => this.guardarFoto(evento));
     }
+
   }
 
   // El catálogo local es solo respaldo; el número real de la tienda vive
@@ -340,61 +331,6 @@ class CuentaViewModel {
       this.mensajeFoto.set("No se pudo guardar la foto. Prueba con otra imagen.");
     } finally {
       entrada.value = "";
-    }
-  }
-
-  /* ===== Lista de deseos (Fase E) ===== */
-
-  alternarWishlist() {
-    const ver = !this.verWishlist.get();
-    this.verWishlist.set(ver);
-    if (ver && this.wishlist.get().length === 0) {
-      this.cargarWishlist();
-    }
-  }
-
-  async cargarWishlist() {
-    this.cargandoWishlist.set(true);
-    this.errorWishlist.set("");
-    try {
-      const users = await import("../M/users.model.js");
-      const juegos = await users.getWishlist(this.usuario.uid);
-      const local = typeof GameRepository !== "undefined" && GameRepository
-        ? GameRepository.obtenerTodos()
-        : [];
-      this.wishlist.set(juegos.map((j) => {
-        // Trata de enriquecer con el catalogo local (portada y titulo).
-        const info = local.find((g) => String(g.id) === String(j.gameId)) || {};
-        const titulo = j.title || info.title || info.titulo || "Juego";
-        const portada = j.coverUrl || j.image || info.image || info.imagen || "";
-        return {
-          gameId: String(j.gameId),
-          titulo: titulo,
-          portada: portada,
-          enlace: "juego.html?id=" + encodeURIComponent(String(j.gameId)),
-          quitar: () => this.quitarDeWishlist(String(j.gameId), titulo)
-        };
-      }));
-    } catch (e) {
-      console.error("No se pudo cargar la lista de deseos", e);
-      this.errorWishlist.set("No se pudo cargar tu lista de deseos.");
-    } finally {
-      this.cargandoWishlist.set(false);
-    }
-  }
-
-  async quitarDeWishlist(gameId, titulo) {
-    try {
-      const users = await import("../M/users.model.js");
-      await users.removeFromWishlist(this.usuario.uid, gameId);
-      this.wishlist.set(
-        this.wishlist.get().filter((j) => j.gameId !== gameId)
-      );
-      this.errorWishlist.set("");
-      void titulo;
-    } catch (e) {
-      console.error("No se pudo quitar el juego", e);
-      this.errorWishlist.set("No se pudo quitar el juego de tu lista.");
     }
   }
 

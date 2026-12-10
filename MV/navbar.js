@@ -27,6 +27,7 @@ class NavBarViewModel {
     window.addEventListener("level-up-carrito-actualizado", this.actualizarCarrito);
 
     this.claseCatalogo = computed(() => "nav-link" + (this.paginaActual === "catalogo" ? " activo" : ""));
+    this.claseDeseos = computed(() => "nav-deseos" + (this.paginaActual === "deseos" ? " activo" : ""));
     this.claseComunidad = computed(() => "nav-link" + (this.paginaActual === "comunidad" ? " activo" : ""));
     this.claseAdmin = computed(() => "nav-link nav-link--admin" + (this.paginaActual === "admin" ? " activo" : ""));
   }
@@ -71,6 +72,12 @@ function crearPlantillaNavbar() {
           '</svg>' +
           '<span>Carrito</span>' +
           '<span class="nav-carrito__contador" data-bind="show: hayCarrito, text: totalCarrito"></span>' +
+        '</a>' +
+        '<a data-bind="show: haySesion, class: claseDeseos" href="lista-deseos.html" aria-label="Abrir lista de deseos" title="Lista de deseos">' +
+          '<svg class="nav-deseos__icono" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+            '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>' +
+          '</svg>' +
+          '<span>Deseos</span>' +
         '</a>' +
         '<div class="nav-grupo" data-bind="show: sinSesion">' +
           '<a class="boton boton-suave" href="login.html">Iniciar sesion</a>' +

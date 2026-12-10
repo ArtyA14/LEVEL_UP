@@ -88,24 +88,6 @@
         </form>
       </section>
 
-      <section class="perfil-panel">
-        <h2 class="perfil-panel__titulo">Lista de deseos</h2>
-        <button class="boton boton-suave" type="button" data-bind="click: alternarWishlist, text: textoWishlist">Ver lista de deseos</button>
-
-        <div class="perfil-wishlist" data-bind="show: verWishlist">
-          <p class="perfil-vacio" data-bind="show: cargandoWishlist">Cargando tu lista…</p>
-          <p class="perfil-vacio" data-bind="show: sinWishlist">Tu lista de deseos está vacía. Marca juegos con ♥ desde su ficha.</p>
-          <ul class="lista-deseos" data-bind="show: hayWishlist, each: wishlist">
-            <li class="deseo">
-              <img class="deseo__portada" data-bind="src: portada, alt: titulo" alt="">
-              <a class="deseo__titulo" data-bind="href: enlace, text: titulo" href="catalogo.html"></a>
-              <button class="deseo__quitar" type="button" data-bind="click: quitar" aria-label="Quitar de la lista">✕</button>
-            </li>
-          </ul>
-          <p class="error" role="status" aria-live="polite" data-bind="text: errorWishlist"></p>
-        </div>
-      </section>
-
       <div class="acciones perfil-acciones">
         <a class="boton boton-primario" href="catalogo.html">Ir al catálogo</a>
         <button class="boton boton-suave" type="button" data-bind="click: abrirEdicion">Editar preferencias</button>

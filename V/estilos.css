@@ -184,6 +184,27 @@ h3 {
   line-height: 1;
 }
 
+.nav-deseos {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+  font-weight: 650;
+  text-decoration: none;
+  transition: color var(--transicion);
+}
+
+.nav-deseos:hover,
+.nav-deseos.activo {
+  color: var(--acento-brillo);
+}
+
+.nav-deseos__icono {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
 .nav-grupo {
   display: flex;
   align-items: center;
@@ -2010,11 +2031,38 @@ a.tarjeta:focus-visible {
   margin-top: 0;
 }
 
-/* ===== Fase E: lista de deseos del perfil ===== */
-.perfil-wishlist {
-  margin-top: 1rem;
+/* ===== Pagina independiente de lista de deseos ===== */
+.pagina-deseos {
+  max-width: 980px;
+}
+
+.deseos-encabezado {
+  margin-bottom: 1.25rem;
+}
+
+.deseos-encabezado .hero-kicker {
+  margin-bottom: 0.35rem;
+}
+
+.deseos-encabezado .titulo-pagina {
+  margin-bottom: 0.4rem;
+}
+
+.deseos-encabezado .subtitulo-pagina {
+  margin-top: 0;
+}
+
+.deseos-panel {
   display: grid;
   gap: 0.75rem;
+}
+
+.deseos-panel .perfil-vacio {
+  padding: 1rem 0;
+}
+
+.deseos-acciones {
+  margin-top: 1rem;
 }
 
 .lista-deseos {
@@ -2977,9 +3025,14 @@ a.tarjeta:focus-visible {
     display: none;
   }
 
-  .nav-carrito__icono {
+  .nav-carrito__icono,
+  .nav-deseos__icono {
     width: 1.5rem;
     height: 1.5rem;
+  }
+
+  .nav-deseos > span {
+    display: none;
   }
 
   .carrito-encabezado {
